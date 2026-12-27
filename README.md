@@ -4,7 +4,11 @@
 
 [По-русски](README.ru.md) · [Wiki](docs/wiki/Home.md) · [Build & tests](docs/Build.md) · [Release notes](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
-> **1.0.0-rc.4 · core `EE3DF523` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
+> **1.0.0-rc.4 · core `EE3DF523` · pre-release.** Factory installation and recovery have only been simulated. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
+
+[Download RC4 for Windows x64](https://github.com/nodzen/DarkCore-KD87A/releases/tag/v1.0.0-rc.4) · [Known issues](https://github.com/nodzen/DarkCore-KD87A/issues)
+
+**Hardware report.** One keyboard maintained a 2 kHz matrix scan rate with a smaller minimum timing margin. [Control did not display latency](https://github.com/nodzen/DarkCore-KD87A/issues/1) and [RGB colour shifted below full brightness at 2 kHz](https://github.com/nodzen/DarkCore-KD87A/issues/2).
 
 | Layer | What it does |
 |---|---|
