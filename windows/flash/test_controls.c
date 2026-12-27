@@ -20,13 +20,13 @@ int main(void) {
   assert(PROFILE_COUNT == 2);
   assert(h && h == win && writebtn && rehearse_btn && verify && history);
   assert(!IsWindowEnabled(writebtn));
-  assert(!GetDlgItem(h, 12));
+  assert(GetDlgItem(h, 12) == browse && IsWindowEnabled(browse));
   for (int i = 0; i < PROFILE_COUNT; i++) {
     SendMessage(profiles, CB_SETCURSEL, i, 0);
     SendMessage(win, WM_COMMAND, MAKEWPARAM(10, CBN_SELCHANGE), (LPARAM)profiles);
     assert(profile == i && !verified && !allowed() && !IsWindowEnabled(writebtn));
     wchar_t hint[240];
-    assert(GetWindowText(description, hint, 240) && wcsstr(hint, names[i]));
+    assert(GetWindowText(description, hint, 240) && wcsstr(hint, i ? names[1] : L"DP.bin"));
     checked_at = GetTickCount64();
     SendMessage(win, WM_APP + 2, 1, 0);
     assert(verified && IsWindowEnabled(writebtn) && allowed());
@@ -48,8 +48,17 @@ int main(void) {
   wchar_t caption[80];
   assert(english && GetWindowTextW(verify, caption, 80) && !wcscmp(caption, L"1. Check"));
   assert(allowed() && profile == 1 && SendMessage(profiles, CB_GETCURSEL, 0, 0) == profile);
+  // Choosing another file cancels the previous approval even when the
+  // new path cannot be opened.
+  wcscpy(selected_path[1], L"Z:\\invalid#file\\missing.bin");
+  reset_selection();
+  assert(!verified && !allowed() && !target.sha[0] && !IsWindowEnabled(writebtn));
+  selected_path[1][0] = 0;
+  reset_selection();
+  assert(target.sha[0] && !allowed());
   busy = 1;
   controls();
+  assert(!IsWindowEnabled(browse));
   assert(!allowed() && !IsWindowEnabled(verify) && !IsWindowEnabled(profiles));
   attempted = 1;
   SendMessage(win, WM_APP + 2, 0, 0);

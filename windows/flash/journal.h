@@ -52,7 +52,7 @@ static int begin_journal(int recovery) {
                        "DarkCore Flash " DC_RELEASE "; UTC in filename; ticks=ms; "
                        "acknowledgements != flash verification\r\nprofile=%d "
                        "sha256=%s recovery=%d port=%s\r\n",
-                       profile, checks[profile], recovery, route)
+                       profile, target.sha, recovery, route)
             : 0;
   if (l <= 0 || l >= (int)sizeof header ||
       !WriteFile(journal, header, (DWORD)l, &wrote, NULL) || wrote != (DWORD)l)

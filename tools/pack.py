@@ -1,7 +1,7 @@
 """APROM contains one linked image and ISP metadata, never DP instructions."""
 
 from pathlib import Path
-from version import IMAGE, VERSION
+from version import IMAGE, VERSION, PARTS
 from hashlib import sha256
 from struct import pack_into, unpack_from, iter_unpack
 from elftools.elf.elffile import ELFFile
@@ -48,14 +48,26 @@ assert (
     and b[len(code) : 0x9800] == b"\xff" * (0x9800 - len(code))
     and b[0x9804:0xFE00] == b"\xff" * (0xFE00 - 0x9804)
 )
+# Versioned descriptor in the core-ID page. Hash the entire image with
+# the digest slot zeroed, including the version, board and final loader page.
+pack_into(
+    "<8s4BII4B36s",
+    b,
+    0x9804,
+    b"DCKD87A1",
+    *PARTS,
+    0x00F25210,
+    len(code),
+    0x10,
+    1,
+    12,
+    0,
+    b"GK8110P RGB REV1.1",
+)
+b[0x9840:0x9860] = bytes(32)
+b[0x9840:0x9860] = sha256(b).digest()
 (t / IMAGE).write_bytes(b)
 (t / "core_id.h").write_text(f"#define CORE_ID 0x{s:08x}u\n")
 print(
     f"{VERSION} single APROM, 1 vector table at 0, {len(code)} bytes code+rodata, id {s:08X}, SHA256 {sha256(b).hexdigest()}"
-)
-
-# A separately provided, exact recovery file is the only allowed stock target.
-dp_sha = "c9942fdffdeb5efe85748b8098b9d1632c7f6986d17f73795014b4ac31133cac"
-(t / "bundle.h").write_text(
-    f'static const char *checks[]={{"{dp_sha}","{sha256(b).hexdigest()}"}};\n'
 )

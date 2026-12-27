@@ -22,6 +22,6 @@ done
 "$py" tools/pack.py
 if [ "${1:-}" = arm ];then exit 0;fi
 "$py" -m ziglang cc -target x86_64-windows-gnu -Os -s -UNDEBUG -Wall -Werror -Wl,--subsystem,windows -Ibuild windows/control/client.c -o build/DarkCore-Control.exe -lhid -lsetupapi -luser32 -lgdi32 -lcomdlg32 -ladvapi32
-"$py" -m ziglang cc -target x86_64-windows-gnu -Os -s -UNDEBUG -Wall -Werror -Wl,--subsystem,windows -Ibuild windows/flash/guard.c -o build/DarkCore-Flash.exe -lsetupapi -lhid -lbcrypt -lcfgmgr32 -lcomctl32 -lgdi32 -lshell32 -luser32 -ladvapi32 -lws2_32
+"$py" -m ziglang cc -target x86_64-windows-gnu -Os -s -UNDEBUG -Wall -Werror -Wl,--subsystem,windows -Ibuild windows/flash/guard.c -o build/DarkCore-Flash.exe -lsetupapi -lhid -lbcrypt -lcfgmgr32 -lcomctl32 -lgdi32 -lshell32 -luser32 -ladvapi32 -lcomdlg32
 
 "$py" tools/normalize_pe.py

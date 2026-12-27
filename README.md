@@ -4,7 +4,7 @@
 
 [По-русски](README.ru.md) · [Wiki](docs/wiki/Home.md) · [Build & tests](docs/Build.md) · [Release notes](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
-> **1.0.0-rc.2 · core `BC835225` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
+> **1.0.0-rc.3 · core `C1835225` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
 
 | Layer | What it does |
 |---|---|
@@ -22,10 +22,14 @@ Extract the **Win64** release archive into a new directory. Keep `DarkCore-Flash
 | Installed firmware | Destination | Required for Flash |
 |---|---|---|
 | DarkCore 1.0 service protocol | DarkCore 1.0 | Connect with Esc held. Check the detected version, chip and core. |
-| Factory DP V1.04.01 | DarkCore 1.0 | Connect normally. A local OpenOCD session must read the **same board** via SWD. USB alone cannot confirm its MCU. |
+| Factory DP V1.04.01 | DarkCore 1.0 | Connect normally over USB, without Esc. Check the PCB marking. DP reports the firmware identity but no MCU part number. |
 | DarkCore 1.0 service protocol | DP V1.04.01 | Connect with Esc held and supply the exact original `DP.bin` separately. |
 
-Earlier experimental services, including RC1, use a different protocol. Flash will refuse them. **Offline test** simulates a transfer. **1. Check** reads the connected board twice. Keep power connected until Flash reports the final result. Only reconnect without Esc after confirmed success. Control checks the firmware version and core against its own build before applying settings.
+Earlier experimental services, including RC1, use a different protocol. Flash will refuse them. **Offline test** simulates a transfer. **1. Check** reads the connected board twice. Keep power connected until Flash reports the final result. Only reconnect without Esc after confirmed success. Control checks the protocol and chip, then verifies that the connected firmware has stayed the same before applying or saving settings.
+
+### Updating after RC3
+
+For compatible 1.x releases, keep both EXEs and download just the new BIN. Choose **DarkCore → Choose BIN… → 1. Check**. Flash reads the target version and core ID from the file. Confirm both the installed version and the target before writing. The embedded checksum detects corruption. Always verify the file against a trusted release checksum. The compatible BIN format starts with RC3. The RC2 service can upgrade to it directly.
 
 Read the [installation and recovery guide](docs/wiki/Upgrade.md) before any write. [Validation](docs/wiki/Validation.md) lists the remaining hardware checks. The loader is not emulated. Block echoes do not provide full flash readback. Releases are unsigned.
 

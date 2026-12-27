@@ -11,6 +11,13 @@ static int matching(const unsigned char *data, unsigned len, unsigned part) {
   const unsigned char header[6] = {1, 13, 0, 0, (unsigned char)part, 50};
   if (memcmp(data, header, 6))
     return 0;
+  // Both supported devices pad the two version reports with zeroes.
+  const unsigned char *end = memchr(data + 6, 0, 58);
+  if (!end)
+    return 0;
+  for (; end < data + 64; end++)
+    if (*end)
+      return 0;
   const char *native = part ? DC_SERVICE : DC_PRODUCT;
   if (!memcmp(data + 6, native, strlen(native) + 1))
     return NATIVE;

@@ -4,7 +4,6 @@
 #include "receipt.h"
 static struct snapshot initial;
 static int confirmed, stop_session;
-static ULONGLONG checked_at;
 static HWND rehearse_btn, writebtn, progress_label, history, status;
 #include "diagnostics.h"
 static const char *phase = "probe";
@@ -62,7 +61,6 @@ static int wire(int read, byte *msg) {
   return 64;
 }
 static void delay(unsigned ms) { Sleep(ms); }
-#include "stock.h"
 static wchar_t source_name[96];
 static void describe_source(const struct snapshot *s) {
   if (s->family == FACTORY)
@@ -79,7 +77,8 @@ static int same_check(struct snapshot *s) {
       return 0;
     }
     delay(DP_QUERY_GAP_MS);
-    return get_value(wire, s) && stock_check(s->value);
+    // DP supports the standard USB query and loader handoff, but no PDID request.
+    return get_value(wire, s);
   }
   if (s->family != NATIVE) {
     note(T(Unknown));
@@ -204,7 +203,7 @@ static void list_logs(void) {
         CreateFileW(querypath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (f == INVALID_HANDLE_VALUE)
       continue;
-    char header[200] = {0}, tail[512] = {0};
+    char header[300] = {0}, tail[512] = {0};
     DWORD size = GetFileSize(f, NULL), rd = 0;
     if (size == INVALID_FILE_SIZE || size < 16 || size > 1048576 ||
         !ReadFile(f, header, sizeof header - 1, &rd, NULL)) {
@@ -219,13 +218,17 @@ static void list_logs(void) {
       continue;
     int probe = strstr(tail, " probe_ok ") || strstr(tail, " probe_error ");
     int before = strstr(tail, " loader_not_entered ") != NULL;
-    wchar_t entry[512];
-    swprintf(entry, 512, L"%ls  |  %ls  |  %ls  |  %ls", info.cFileName, names[p[8] - '0'],
+    wchar_t entry[512], historical[96];
+    char *hash = strstr(header, "sha256=");
+    swprintf(historical, 96, L"%ls · %.12hs", p[8] == '1' ? L"DarkCore" : L"DP.bin",
+             hash ? hash + 7 : "?");
+    swprintf(entry, 512, L"%ls  |  %ls  |  %ls  |  %ls", info.cFileName, historical,
              probe    ? (strstr(tail, " probe_ok ") ? T(Passed) : T(Failed))
              : before ? T(BeforeBoot)
              : strstr(tail, " session_ok ") ? T(Complete)
                                             : T(Stopped),
-             (probe || before) ? T(NoWrite) : history_receipt(querypath, p[8] - '0'));
+             (probe || before) ? T(NoWrite)
+                               : history_receipt(querypath, hash ? hash + 7 : NULL));
     note(entry);
     n++;
   } while (FindNextFileW(h, &info));

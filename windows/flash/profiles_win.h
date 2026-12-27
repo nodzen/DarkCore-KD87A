@@ -1,6 +1,5 @@
 #pragma once
-#include "bundle.h"
-#define USB_MODEL L"DarkCore " DC_TITLE
+#define USB_MODEL L"DarkCore"
 #ifdef TEST_TRANSPORT
 // Damage tests must never truncate the distributed BIN, even if run manually.
 #define USB_BIN L"offline-fixture.bin"
@@ -8,6 +7,7 @@
 #define USB_BIN DC_BIN
 #endif
 enum { PROFILE_COUNT = 2 };
+static wchar_t selected_path[PROFILE_COUNT][1024];
 static int select_image(byte *out, unsigned index) {
   if (index >= PROFILE_COUNT)
     return 0;
@@ -19,7 +19,8 @@ static int select_image(byte *out, unsigned index) {
   if (!name)
     return 0;
   wcscpy(name + 1, index ? USB_BIN : L"DP.bin");
-  HANDLE f = CreateFileW(full, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+  const wchar_t *file = selected_path[index][0] ? selected_path[index] : full;
+  HANDLE f = CreateFileW(file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                          FILE_FLAG_OPEN_REPARSE_POINT, NULL);
   if (f == INVALID_HANDLE_VALUE)
     return 0;

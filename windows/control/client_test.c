@@ -1,6 +1,8 @@
 #define TEST_CLIENT
 #include "client.c"
 #include <assert.h>
+#include "core_id.h"
+static const uint8_t test_version[4] = {DC_PARTS};
 static Settings state = {.up = 2, .down = 2};
 static unsigned saves, fault, ram;
 static int reading;
@@ -29,10 +31,20 @@ static int transfer(int read, uint8_t *f) {
   if (p[3] == DN_INFO) {
     ++info_calls;
     uint32_t core = CORE_ID ^ (fault == 10);
+    if (fault == 10)
+      core = 0;
     uint32_t chip = TARGET_PDID ^ (fault == 11);
-    memcpy(p + 6, target_version_bytes, 4);
+    memcpy(p + 6, test_version, 4);
+    if (fault == 14 || fault == 15) {
+      memcpy(p + 6, (uint8_t[]){1, 17, 22, 0}, 4);
+      core = 0x10203040;
+      if (fault == 15 && info_calls > 1)
+        core++;
+    }
+    if (fault == 16)
+      p[6] = 2;
     if (fault == 12)
-      p[9] ^= 1;
+      p[9] = 100;
     if (fault == 13)
       p[18] = 1;
     memcpy(p + 10, &core, 4);
@@ -232,11 +244,28 @@ int main(void) {
     unsigned saved_fault = fault;
     fault = 0;
     action(3);
-    assert(connected && recognized && wcsstr(detected, DC_TITLE));
+    assert(connected && recognized && !memcmp(bound_identity, test_version, 4));
     fault = saved_fault;
   }
-  puts("PASS Control refuses mismatched build, chip, version and malformed info before "
-       "APPLY/SAVE");
+  fault = 16;
+  action(3);
+  assert(!connected && !test_open && wrong_build);
+  fault = 14;
+  action(3);
+  assert(connected && wcsstr(detected, L"1.17.22") && wcsstr(detected, L"10203040"));
+  action(1);
+  assert(connected && applies == old_applies + 1);
+  fault = 0;
+  action(2);
+  assert(!connected && !test_open && applies == old_applies + 1 && saves == 3);
+  fault = 14;
+  action(3);
+  info_calls = 0;
+  fault = 15;
+  action(2);
+  assert(!connected && applies == old_applies + 2 && saves == 3 && info_calls == 2);
+  puts("PASS Control accepts future protocol-compatible firmware, rejects wrong major, invalid "
+       "chip/core and mid-edit or mid-save changes");
   fault = 0;
   ram = 1;
   action(3);

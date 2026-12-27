@@ -116,7 +116,7 @@ static int connect_device(int boot, int first) {
     }
   }
   SetupDiDestroyDeviceInfoList(set);
-  if (!ok || !same_route(c.count, first, boot, c.where, c.name, port, path))
+  if (!ok || !same_route(c.count, first, boot || attempted, c.where, c.name, port, path))
     return 0;
   dev = CreateFile(c.name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
                    FILE_FLAG_OVERLAPPED, NULL);

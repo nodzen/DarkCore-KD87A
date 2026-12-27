@@ -43,6 +43,10 @@
     "ru": "Синий",
     "en": "Blue"
   },
+  "Browse": {
+    "ru": "Выбрать BIN…",
+    "en": "Choose BIN…"
+  },
   "Busy": {
     "ru": "Операция выполняется. Не отключайте клавиатуру.",
     "en": "Working. Keep the keyboard connected and the PC on."
@@ -76,8 +80,8 @@
     "en": "session complete"
   },
   "Confirm": {
-    "ru": "Заменить %ls на %ls?\n%ls\n\nБудут записаны все 64 КиБ. Настройки сбросятся. При обрыве может потребоваться SWD. После возврата на DP для установки DarkCore нужен SWD. Не отключайте питание.\n\nНачать запись?",
-    "en": "Replace %ls with %ls?\n%ls\n\nThe full 64 KiB will be replaced. Settings will reset. Failure may require SWD recovery. Reinstalling DarkCore after restoring DP requires SWD. Do not interrupt power.\n\nWrite now?"
+    "ru": "Заменить %ls на %ls?\\n%ls\\n\\nТолько для оптической KD87A White, GK8110P RGB REV1.1, M252SD2AE. Сверьте маркировку платы.\\n\\nНастройки сбросятся. Не отключайте питание во время записи.\\n\\nНачать запись?",
+    "en": "Replace %ls with %ls?\\n%ls\\n\\nFor optical KD87A White, GK8110P RGB REV1.1, M252SD2AE only. Check the PCB marking.\\n\\nSettings will reset. Keep power connected during the update.\\n\\nWrite now?"
   },
   "ConfirmTitle": {
     "ru": "DarkCore Flash · Подтверждение записи",
@@ -124,8 +128,8 @@
     "en": "Diagnostics"
   },
   "Disconnected": {
-    "ru": "Нет связи с DarkCore 1.0. Закройте Flash, подключите USB без Esc и нажмите «Прочитать».",
-    "en": "No DarkCore 1.0 connection. Close Flash, connect without Esc and click Read."
+    "ru": "Нет связи с DarkCore. Закройте Flash, подключите USB без Esc и нажмите «Прочитать».",
+    "en": "No DarkCore connection. Close Flash, connect without Esc and click Read."
   },
   "Echo": {
     "ru": "Номер блока или содержимое ответа не совпало",
@@ -154,6 +158,10 @@
   "Expired": {
     "ru": "Допуск истёк или не удалось запретить сон. Выполните проверку заново.",
     "en": "Check expired or sleep could not be blocked. Check again."
+  },
+  "FactoryFound": {
+    "ru": "По USB обнаружена DP V1.04.01. Сверьте плату GK8110P RGB REV1.1. DP не сообщает модель чипа.",
+    "en": "DP V1.04.01 detected via USB. Check for GK8110P RGB REV1.1. DP does not report the chip model."
   },
   "Failed": {
     "ru": "проверка не прошла",
@@ -243,6 +251,10 @@
     "ru": "%hs · %02X %hs, часть %u: %hs · %lu/64 байт · Win32 %lu · %lld мкс",
     "en": "%hs · %02X %hs, part %u: %hs · %lu/64 bytes · Win32 %lu · %lld µs"
   },
+  "ImageChanged": {
+    "ru": "Файл изменился после проверки. Запись отменена. Проверьте BIN заново.",
+    "en": "File changed since the check. Write cancelled. Check the BIN again."
+  },
   "ImageInfo": {
     "ru": "%ls   •   65 536 байт   •   1366 блоков   •   SHA-256: %.12hs…",
     "en": "%ls   •   65,536 bytes   •   1366 blocks   •   SHA-256: %.12hs…"
@@ -264,16 +276,16 @@
     "en": "Installed: %ls    →    Target: %ls"
   },
   "InvalidImage": {
-    "ru": "Проверка образа не прошла.",
-    "en": "Firmware file validation failed."
+    "ru": "BIN не найден, повреждён или несовместим. Проверьте плату и версию формата.",
+    "en": "BIN missing, damaged or incompatible. Check the target board and file format."
   },
   "KeepPower": {
     "ru": "Не отключайте питание и не повторяйте запись. Сохраните журнал.",
     "en": "Keep power connected. Do not retry. Save the log."
   },
   "LabOnly": {
-    "ru": "Сборка не проверена на плате. Для восстановления может понадобиться SWD.",
-    "en": "Not yet hardware-tested. Recovery may require SWD."
+    "ru": "Предварительный выпуск. Перед записью сверьте плату GK8110P RGB REV1.1.",
+    "en": "Pre-release. Confirm the PCB is GK8110P RGB REV1.1 before writing."
   },
   "Last": {
     "ru": "Последний результат",
@@ -352,8 +364,8 @@
     "en": "Unexpected firmware. Device field not sent"
   },
   "MissingBin": {
-    "ru": "Нужен оригинальный DarkCore-KD87A.bin из комплекта Flash. Проверьте SHA-256.",
-    "en": "Use DarkCore-KD87A.bin from this Flash release. Check SHA-256."
+    "ru": "Выберите совместимый BIN DarkCore для KD87A или положите DarkCore-KD87A.bin рядом с Flash.",
+    "en": "Choose a compatible DarkCore KD87A BIN or put DarkCore-KD87A.bin next to Flash."
   },
   "MissingDP": {
     "ru": "Нет подходящего DP.bin. Возврат недоступен.",
@@ -364,12 +376,12 @@
     "en": "Movement"
   },
   "NativeHint": {
-    "ru": "DarkCore %ls · Настройки сбросятся. С DP V1.04.01 нужен OpenOCD по SWD.",
-    "en": "DarkCore %ls · Resets settings. From DP V1.04.01, connect OpenOCD via SWD."
+    "ru": "%ls\\nПодключите DP как обычно, DarkCore — с зажатым Esc.",
+    "en": "%ls\\nConnect DP normally. For DarkCore, hold Esc while connecting."
   },
   "NeedDP": {
-    "ru": "Положите оригинальный DP.bin V1.04.01 рядом с Flash. Другие версии не подходят.",
-    "en": "Put the original DP.bin V1.04.01 next to Flash. Other files are not supported."
+    "ru": "Выберите оригинальный DP.bin V1.04.01 или положите его рядом с Flash.",
+    "en": "Choose the original DP.bin V1.04.01 or put it next to Flash."
   },
   "NeedNKRO": {
     "ru": "Нужен режим USB NKRO",
@@ -580,8 +592,8 @@
     "en": "No response. Repeating both checks on the same port, without writing."
   },
   "ReturnHint": {
-    "ru": "DP.bin V1.04.01 · Из DarkCore. Нужен оригинальный файл рядом с Flash. Для обратного перехода на DarkCore понадобится SWD.",
-    "en": "DP.bin V1.04.01 · From DarkCore. Supply the original file next to Flash. Reinstalling DarkCore from DP requires SWD."
+    "ru": "DP.bin V1.04.01 · Возврат из DarkCore по USB.\\nПодключите клавиатуру с зажатым Esc.",
+    "en": "DP.bin V1.04.01 · Restore from DarkCore via USB.\\nHold Esc while connecting the keyboard."
   },
   "ReturnOption": {
     "ru": "Возврат · нужен отдельный DP.bin",
@@ -640,8 +652,8 @@
     "en": " · sensors"
   },
   "ServiceHint": {
-    "ru": "DarkCore — подключите с зажатым Esc. Заводская DP — без Esc, с проверкой по SWD.",
-    "en": "DarkCore — connect with Esc held. Factory DP — connect without Esc and verify via SWD."
+    "ru": "DP V1.04.01 — обычное подключение USB. DarkCore — подключите с зажатым Esc.",
+    "en": "DP V1.04.01 — connect USB normally. DarkCore — connect while holding Esc."
   },
   "Settle": {
     "ru": "выдержка датчика",
@@ -671,10 +683,6 @@
     "ru": "Начать замер",
     "en": "Start test"
   },
-  "Stock": {
-    "ru": "DP V1.04.01 не сообщает ID чипа. Нужен OpenOCD на этом ПК и SWD на этой же плате. Записи не было.",
-    "en": "DP V1.04.01 cannot report the chip ID. Connect SWD to this board and run OpenOCD locally. Nothing was written."
-  },
   "StockAlready": {
     "ru": "На клавиатуре уже установлена DP V1.04.01. Повторная запись не нужна.",
     "en": "DP V1.04.01 is already installed. No restore needed."
@@ -690,10 +698,6 @@
   "Success": {
     "ru": "Установка DarkCore подтверждена. Закройте Flash и переподключите USB без Esc.",
     "en": "DarkCore installation confirmed. Close Flash and reconnect USB without Esc."
-  },
-  "SwdMismatch": {
-    "ru": "Данные SWD и USB не совпали или чип не подтверждён. До записи не дошло.",
-    "en": "SWD and USB do not match or the chip is unverified. No write started."
   },
   "Synced": {
     "ru": "синхронно",
@@ -748,8 +752,8 @@
     "en": "Unexpected bootloader response"
   },
   "Unknown": {
-    "ru": "Не удалось подтвердить модель или версию. Поддерживаются только DarkCore 1.0 и DP V1.04.01.",
-    "en": "Unknown model or version. Only DarkCore 1.0 and DP V1.04.01 are supported."
+    "ru": "Ответ не распознан. Нужна DP V1.04.01 или DarkCore с сервисным протоколом 1.0.",
+    "en": "Unknown response. Expected DP V1.04.01 or DarkCore with service protocol 1.0."
   },
   "UnknownResult": {
     "ru": "Неизвестный результат",
@@ -788,8 +792,8 @@
     "en": "White"
   },
   "WrongBuild": {
-    "ru": "Обнаружена другая сборка. Используйте Control из её комплекта. Запись отключена.",
-    "en": "Different build detected. Use Control from that release. Writing is disabled."
+    "ru": "Эта версия прошивки использует несовместимый протокол. Запись отключена.",
+    "en": "This firmware uses an incompatible protocol. Writing is disabled."
   },
   "WrongChip": {
     "ru": "Нет подтверждения M252SD2AE или целостности ядра. Остановлено до записи.",

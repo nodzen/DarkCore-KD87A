@@ -10,6 +10,8 @@
 #include "../ui/language.h"
 static wchar_t detected[64];
 static int recognized, wrong_build;
+static uint8_t bound_identity[12], bound_save;
+static int bound;
 #include "../../firmware/device/latency.h"
 #define MODEL_TEXT DC_TITLE
 static unsigned meter_phase;
@@ -157,11 +159,21 @@ static int exchange(unsigned op, const Settings *s) {
       return 0;
     version_label(detected, 64, p + 6, code);
     wrong_build = 0;
-    if (!compatible(p + 6) || memcmp(p + 6, target_version_bytes, 4) || code != CORE_ID) {
+    // Accept new releases speaking this protocol. Never transfer pending
+    // edits across an identity change on an already opened HID connection.
+    if (bound &&
+        (memcmp(bound_identity, p + 6, sizeof bound_identity) || bound_save != p[29])) {
+      problem = T(DeviceChanged);
+      return 0;
+    }
+    if (!compatible(p + 6)) {
       wrong_build = 1;
       problem = T(WrongBuild);
       return 0;
     }
+    memcpy(bound_identity, p + 6, sizeof bound_identity);
+    bound_save = p[29];
+    bound = 1;
     recognized = 1;
     problem = NULL;
     return 1;
@@ -220,7 +232,7 @@ static int exchange(unsigned op, const Settings *s) {
       return 0;
   if (!valid_settings(&result) || (s && memcmp(&result, s, sizeof result)))
     return 0;
-  if (op != DN_GET && can_save != p[29])
+  if (bound_save != p[29] || (op != DN_GET && can_save != p[29]))
     return 0;
   current = result;
   scan = p[30];
@@ -233,6 +245,7 @@ static int exchange(unsigned op, const Settings *s) {
 }
 static int identify_board(void) {
   recognized = 0;
+  bound = 0;
   wrong_build = 0;
   detected[0] = 0;
   if (!connect_board())

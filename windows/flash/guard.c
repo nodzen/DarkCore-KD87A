@@ -1,8 +1,8 @@
 #define UNICODE
 #define _UNICODE
 #define WIN32_LEAN_AND_MEAN
-#include <winsock2.h>
 #include <windows.h>
+#include <commdlg.h>
 #include <bcrypt.h>
 #include <hidsdi.h>
 #include <setupapi.h>
@@ -17,13 +17,15 @@
 #include <commctrl.h>
 #include "transport.h"
 #include "profiles_win.h"
+#include "image.h"
 #include "host.h"
 #include "permit.h"
 #include "diagnostics.h"
+static ULONGLONG checked_at;
 static unsigned query_timeout = 8000;
 static HWND win, logbox, profiles, bar, verify;
 static HFONT font;
-static const wchar_t *names[] = {L"DP.bin", USB_MODEL};
+static wchar_t names[PROFILE_COUNT][96] = {L"DP.bin V1.04.01", USB_MODEL};
 static byte image[IMAGE_BYTES];
 static int busy, profile, verified;
 static wchar_t port[1024], path[1024];
@@ -34,27 +36,18 @@ static void disconnect(void) {
     CloseHandle(dev);
   dev = INVALID_HANDLE_VALUE;
 }
-static void digest(char *out) {
-  BCRYPT_ALG_HANDLE alg = NULL;
-  unsigned char hash[32];
-  out[0] = 0;
-  if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, NULL, 0))
-    return;
-  BCRYPT_HASH_HANDLE ctx = NULL;
-  if (!BCryptCreateHash(alg, &ctx, NULL, 0, NULL, 0, 0)) {
-    if (!BCryptHashData(ctx, image, sizeof image, 0) &&
-        !BCryptFinishHash(ctx, hash, sizeof hash, 0))
-      for (unsigned i = 0; i < 32; i++)
-        sprintf(out + 2 * i, "%02x", hash[i]);
-    BCryptDestroyHash(ctx);
-  }
-  BCryptCloseAlgorithmProvider(alg, 0);
-}
 #ifdef TEST_TRANSPORT
 static int transfer(HANDLE dev, int read, unsigned char *buf);
 static int connect_device(int boot, int first);
 #else
 static int transfer(HANDLE dev, int read, unsigned char *buf) {
+  // A slow final read or checkpoint may consume the last seconds of
+  // approval. Expiry can cancel entry, never an ongoing loader transfer.
+  if (!read && !attempted && buf[1] == 11 && GetTickCount64() - checked_at >= 120000) {
+    note(T(CheckExpired));
+    usb_result("expired", ERROR_TIMEOUT, 0, 0);
+    return 0;
+  }
   if (!read && !permit(buf)) {
     usb_result("blocked", ERROR_ACCESS_DENIED, 0, 0);
     return 0;
@@ -93,22 +86,37 @@ static int transfer(HANDLE dev, int read, unsigned char *buf) {
 #include "device.h"
 #endif
 static int local_test(void) {
-  char h[65];
-  if (!select_image(image, profile))
+  memset(&target, 0, sizeof target);
+  if (profile)
+    wcscpy(names[1], USB_MODEL);
+  struct image_info candidate;
+  if (!select_image(image, profile) || !inspect_image(image, profile, &candidate) ||
+      !rehearse(image))
     return 0;
-  digest(h);
-  if (strcmp(h, checks[profile]) || !rehearse(image))
-    return 0;
+  target = candidate;
+  if (profile) {
+    wchar_t version[64];
+    version_label(version, 64, target.version, target.core);
+    swprintf(names[1], 96, L"DarkCore %ls", version);
+  }
   wchar_t text[192];
-  swprintf(text, 192, T(ImageInfo), names[profile], h);
+  swprintf(text, 192, T(ImageInfo), names[profile], target.sha);
   note(text);
   return 1;
+}
+static int same_image(void) {
+  return checked_sha[0] && checked_profile == profile && !strcmp(checked_sha, target.sha);
 }
 #include "update.h"
 static DWORD WINAPI job(void *p) {
   int action = (int)(INT_PTR)p, pass = 0;
   if (!local_test()) {
     note(profile ? T(InvalidImage) : T(MissingDP));
+    goto done;
+  }
+  // Never write a second valid file substituted after the read-only check.
+  if (action == 1 && !same_image()) {
+    note(T(ImageChanged));
     goto done;
   }
   if (!simulate(image, NULL, 0, 0)) {
@@ -140,7 +148,9 @@ static DWORD WINAPI job(void *p) {
     goto done;
   }
   checked_at = GetTickCount64();
-  note(T(CheckOk));
+  checked_profile = profile;
+  strcpy(checked_sha, target.sha);
+  note(initial.family == FACTORY ? T(FactoryFound) : T(CheckOk));
   note(port);
   note(T(ReadOnly));
   pass = 1;
@@ -160,16 +170,16 @@ static HWND child(const wchar_t *cls, const wchar_t *s, DWORD style, int x, int 
   SendMessage(t, WM_SETFONT, (WPARAM)font, TRUE);
   return t;
 }
-static HWND description;
+static HWND description, browse;
 static void details(void);
 #include "../ui/flash.h"
 static void details(void) {
   SetWindowTextW(writebtn, profile ? T(Install) : T(Restore));
   wchar_t hint[256];
-  swprintf(hint, 256, T(NativeHint), DC_TITLE);
+  swprintf(hint, 256, T(NativeHint), names[1]);
   SetWindowTextW(description, profile ? hint : T(ReturnHint));
-  if (!local_test())
-    note(profile ? T(MissingBin) : T(NeedDP));
+  if (!target.sha[0])
+    SetWindowTextW(description, profile ? T(MissingBin) : T(NeedDP));
 }
 static void countdown(void) {
   ULONGLONG age = GetTickCount64() - checked_at;
@@ -186,6 +196,7 @@ static int allowed(void) {
 }
 static void controls(void) {
   EnableWindow(language_picker, !busy);
+  EnableWindow(browse, !busy && !stop_session);
   EnableWindow(verify, !busy && !stop_session);
   EnableWindow(rehearse_btn, !busy && !stop_session);
   EnableWindow(history, !busy);
@@ -209,6 +220,31 @@ static void controls(void) {
   } else
     wcscpy(info, T(Ready));
   SetWindowText(status, info);
+}
+static void reset_selection(void) {
+  verified = 0;
+  checked_sha[0] = 0;
+  SetWindowText(progress_label, L"0 / 1366");
+  SendMessage(bar, PBM_SETPOS, 0, 0);
+  if (selected_path[profile][0])
+    note(selected_path[profile]);
+  if (!local_test())
+    note(profile ? T(MissingBin) : T(NeedDP));
+  details();
+  controls();
+}
+static void choose_file(void) {
+  wchar_t file[1024] = {0};
+  OPENFILENAMEW dialog = {.lStructSize = sizeof dialog,
+                          .hwndOwner = win,
+                          .lpstrFile = file,
+                          .nMaxFile = 1024,
+                          .lpstrFilter = L"BIN (*.bin)\0*.bin\0",
+                          .Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR};
+  if (!GetOpenFileNameW(&dialog))
+    return;
+  wcscpy(selected_path[profile], file);
+  reset_selection();
 }
 static void start(int action) {
   if (busy || stop_session || (action == 1 && !allowed()))
@@ -272,6 +308,7 @@ static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) {
     verified = (int)a;
     confirmed = 0;
     stop_session = attempted;
+    details();
     controls();
     return 0;
   case WM_COMMAND:
@@ -291,16 +328,18 @@ static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) {
       }
       return 0;
     }
+    if (stop_session && LOWORD(a) != 16)
+      return 0;
+    if (LOWORD(a) == 12 && HIWORD(a) == BN_CLICKED) {
+      choose_file();
+      return 0;
+    }
     if (LOWORD(a) == 10 && HIWORD(a) == CBN_SELCHANGE) {
       int k = (int)SendMessage(profiles, CB_GETCURSEL, 0, 0);
       if (k < 0 || k >= PROFILE_COUNT)
         return 0;
       profile = k;
-      verified = 0;
-      details();
-      SetWindowText(progress_label, L"0 / 1366");
-      SendMessage(bar, PBM_SETPOS, 0, 0);
-      controls();
+      reset_selection();
     }
     if (LOWORD(a) == 11 && HIWORD(a) == BN_CLICKED)
       start(0);

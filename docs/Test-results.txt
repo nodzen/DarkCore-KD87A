@@ -1,5 +1,5 @@
-PASS 201 RU/EN message pairs and format arguments
-1.0.0-rc.2 single APROM, 1 vector table at 0, 24044 bytes code+rodata, id BC835225, SHA256 36029fea4928522dbead6a76585d486203ce1a8999d073797bc8e6390e36830f
+PASS 202 RU/EN message pairs and format arguments
+1.0.0-rc.3 single APROM, 1 vector table at 0, 24044 bytes code+rodata, id C1835225, SHA256 81dcbe1264db94c2d7a53894fd310797a6c3df9cb52d06c3e3c8ae086ad21dfb
 PASS version, PDID and core match in service and runtime; rejects extra profile data
 PASS 1.0 service Dark Project KD87A UTF-16LE (normal + service), service descriptors, version, identity, 17 interrupted writes, immutable ID, Esc both polarities, normal-mode isolation, corrupt payload
 PASS 1.0 service 512 malformed handoffs, bus reset disarms, FMC fail stops, expected single FE00 erase and CHIPRST request (no LDROM emulation)
@@ -22,11 +22,12 @@ PASS Control independent 1 ms filters, 1/2 kHz, WASD, live timing, pending edito
 PASS rebase measured rate after 2->1 kHz fallback during apply; requested rate unchanged
 PASS Control diagnostics -> APPLY -> SAVE on same HID handle; CRC error and stopped scanner allow read-only diagnostics, no writes
 PASS Native palette, custom RGB 13/27/192, brightness, SAVE, stats preserve profile, off, phase lock
-PASS Control refuses mismatched build, chip, version and malformed info before APPLY/SAVE
+PASS Control accepts future protocol-compatible firmware, rejects wrong major, invalid chip/core and mid-edit or mid-save changes
 PASS Win64 Control (mock HID): apply, save, RAM probe, reject seq, signature, report ID, CRC, stalled or uncalibrated scanner, lost SAVE and FMC errors without retry
 PASS hidden Windows controls: all profiles, no initial write, confirmation gate, switch, expiry, busy, single-use stop. No device opened.
-PASS DP requires matching independent chip, vector, field pointer and USB field; rejects DP to DP
+PASS USB-only DP: exact firmware and date, zero padding, stable field; rejects DP to DP
 PASS preflight rejects unknown firmware, invalid integrity, changed core, version or field
 PASS preflight retries both checks after timeout; stops on second timeout or missing port
+PASS Flash accepts a compatible later BIN, rejects changed approval, wrong board, chip, protocol, major and format
 PASS simulated DP to DarkCore; mismatched returned core blocks factory field restore
 PASS DarkCore 1.0 update, receipt+ARM replies, 2759 cuts, 1367 faults, malformed/missing BIN, simulated return, wrong identity

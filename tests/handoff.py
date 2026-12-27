@@ -1,9 +1,17 @@
 """BIOS -> Windows bus reset after a working configured boot keyboard."""
 
+from pathlib import Path
 from unicorn import UC_HOOK_MEM_WRITE
 
 U = 0x400C0000
-DEV = bytes.fromhex("12 01 00 02 00 00 00 40 09 12 01 00 00 01 01 02 00 01")
+# bcdDevice stores the patch number as packed decimal.
+PATCH = int(
+    (Path(__file__).resolve().parents[1] / "VERSION")
+    .read_text()
+    .split("-")[0]
+    .split(".")[2]
+)
+DEV = bytes.fromhex(f"12 01 00 02 00 00 00 40 09 12 01 00 {PATCH:02d} 01 01 02 00 01")
 
 
 def bios(Board):

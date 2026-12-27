@@ -12,6 +12,7 @@ static void flash_layout(void) {
   SendMessageW(profiles, CB_ADDSTRING, 0, (LPARAM)USB_MODEL L"   /   USB");
   profile = 1;
   SendMessageW(profiles, CB_SETCURSEL, profile, 0);
+  browse = ui_button(MSG_Browse, 444, 118, 236, 34, 12);
   description = child(L"STATIC", L"", 0, 38, 158, 652, 45, 0);
   verify = ui_button(MSG_Check, 22, 222, 218, 44, 11);
   writebtn = ui_button(MSG_Install, 252, 222, 268, 44, 13);
@@ -27,6 +28,8 @@ static void flash_layout(void) {
                  405, 644, 117, 0);
   SendMessage(logbox, EM_SETLIMITTEXT, 500000, 0);
   SendMessage(logbox, WM_SETFONT, (WPARAM)small, 0);
+  if (!local_test())
+    note(profile ? T(MissingBin) : T(NeedDP));
   details();
   note(T(ReadOnlyHint));
 
@@ -42,7 +45,7 @@ static void flash_paint(HWND w) {
   label(dc, 385, 24, 162, small, AMBER, DC_TITLE);
   box(dc, (RECT){22, 84, 698, 206}, SURFACE, EDGE, 20);
   label(dc, 38, 88, 454, subtitle, INK, T(Destination));
-  label(dc, 448, 118, 225, small, MUTED, T(FullImage));
+  label(dc, 448, 88, 230, small, MUTED, T(FullImage));
   box(dc, (RECT){22, 354, 698, 538}, SURFACE, EDGE, 20);
   label(dc, 38, 363, 350, subtitle, INK, T(Log));
   EndPaint(w, &ps);

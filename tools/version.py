@@ -1,21 +1,25 @@
-"""A single version source for the image, Win32 resources, tests and archive."""
+"""Firmware and Windows tools have independent release versions."""
 
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text(encoding="ascii").strip()
-m = re.fullmatch(r"1\.0\.(0|[1-9]\d?)(?:-rc\.([1-9]\d?))?", VERSION)
+APP_VERSION = (ROOT / "windows/VERSION").read_text(encoding="ascii").strip()
+pattern = r"1\.(0|[1-9]\d?)\.(0|[1-9]\d?)(?:-rc\.([1-9]\d?))?"
+if not re.fullmatch(pattern, APP_VERSION):
+    raise ValueError("Invalid Windows version")
+m = re.fullmatch(pattern, VERSION)
 if not m:
-    raise ValueError("Expected 1.0.patch or 1.0.patch-rc.N")
-PARTS = (1, 0, int(m[1]), int(m[2] or "0"))
+    raise ValueError("Expected 1.minor.patch or 1.minor.patch-rc.N")
+PARTS = (1, int(m[1]), int(m[2]), int(m[3] or "0"))
 IMAGE = "DarkCore-KD87A.bin"
 if __name__ == "__main__":
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     (build / "version.h").write_text(f'''#pragma once
-#define DC_RELEASE "{VERSION}"
-#define DC_TITLE L"{VERSION}"
+#define DC_RELEASE "{APP_VERSION}"
+#define DC_TITLE L"{APP_VERSION}"
 #define DC_PARTS {",".join(map(str, PARTS))}
 #define DC_BIN L"{IMAGE}"
 #define USB_BCD_LOW 0x{PARTS[2]:02d}

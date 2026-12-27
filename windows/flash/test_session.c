@@ -4,17 +4,6 @@
 #include <assert.h>
 #include "reply.h"
 static int from_dp, bad_core;
-static unsigned swd_reads;
-static int stock_query(char out[STOCK_REPLY]) {
-  assert(from_dp && !attempted);
-  ++swd_reads;
-  memcpy(out,
-         "00f25210200021d00000015520000f5c"
-         "30313233343536373839414243444546"
-         "30313233343536373839414243444546",
-         STOCK_REPLY);
-  return 1;
-}
 static unsigned core_queried, blocks, legs;
 #define SOURCE_FAMILY NATIVE
 #define SOURCE_ID 0xc1023fb1u
@@ -37,6 +26,7 @@ static int transfer(HANDLE h, int read, unsigned char *p) {
   usb_result("ok", 0, 64, query_timeout);
   static int info;
   if (!read && p[1] == 13 && p[4] == installed_reply[4] && !sim.changes) {
+    assert(!from_dp);
     info = 1;
     return 1;
   }
@@ -115,13 +105,46 @@ int main(void) {
   assert(matching(app_trace[3] + 1, 64, 0) == 1 && matching(app_trace[4] + 1, 64, 1) == 1);
   profile = 1;
   assert(local_test());
+  uint32_t chip;
+  assert(signature(arm_reply, &chip) && chip == TARGET_PDID);
+  strcpy(checked_sha, target.sha);
+  checked_profile = profile;
+  assert(same_image());
+  struct image_info saved = target;
+  // A valid later release is usable without rebuilding Flash, but it must
+  // never inherit approval for the file that was originally checked.
+  byte future[64];
+  memcpy(future, arm_reply, 64);
+  future[18] = arm_reply[18] == 17 ? 18 : 17;
+  future[19] = 22;
+  future[20] = 0;
+  memcpy(image + 0x980c, future + 17, 4);
+  byte hash[32];
+  memset(image + 0x9840, 0, 32);
+  assert(hash_image(hash, image));
+  memcpy(image + 0x9840, hash, 32);
+  assert(inspect_image(image, 1, &target) && !same_image());
+  assert(!signature(arm_reply, &chip) && signature(future, &chip));
+  for (unsigned i = 0; i < 5; i++) {
+    unsigned off = (unsigned[]){0x9804, 0x980c, 0x9810, 0x9818, 0x981c}[i];
+    byte before = image[off];
+    image[off] ^= 128;
+    memset(image + 0x9840, 0, 32);
+    assert(hash_image(hash, image));
+    memcpy(image + 0x9840, hash, 32);
+    assert(!inspect_image(image, 1, &target));
+    image[off] = before;
+  }
+  assert(local_test() && same_image() && saved.core == target.core);
+  puts("PASS Flash accepts a compatible later BIN, rejects changed approval, wrong board, "
+       "chip, protocol, major and format");
   wcscpy(port, L"USB(1)");
   wcscpy(path, L"HID-STUB");
   assert(!same_route(2, 1, 0, port, path, port, path) &&
          !same_route(1, 0, 1, L"USB(2)", path, port, path));
   assert(identify(installed_service, no_delay, &initial));
   initial.family = SOURCE_FAMILY;
-  memcpy(initial.version, target_version_bytes, 4);
+  memcpy(initial.version, arm_reply + 17, 4);
   initial.source_core = SOURCE_ID;
   write_window = 1;
   run_update();
@@ -135,18 +158,21 @@ int main(void) {
   log[n] = 0;
   assert(strstr(log, " session_ok ") && strstr(log, " echo_verified ") &&
          strstr(log, " native_core "));
-  assert(!strstr(log, "0123456789abcdef"));
+  assert(!strstr(log, FIELD_TEST));
+  assert(strstr(log, target.sha));
+  assert(!wcscmp(history_receipt(auditpath, target.sha), T(Pairs)));
+  assert(!wcscmp(history_receipt(auditpath, dp_sha), T(Incomplete)));
   assert(!permit((byte[64]){1, 11}) && !permit((byte[64]){1, 12}));
   for (bad_core = 0; bad_core < 2; ++bad_core) {
     memset(&sim, 0, sizeof sim);
-    attempted = field_sent = legs = blocks = core_queried = swd_reads = 0;
+    attempted = field_sent = legs = blocks = core_queried = 0;
     from_dp = 1;
     memset(&initial, 0, sizeof initial);
     assert(identify(installed_service, no_delay, &initial));
     initial.family = FACTORY;
     write_window = 1;
     run_update();
-    assert(!audit_fault && swd_reads == 1 && legs == 2 && blocks == BLOCKS);
+    assert(!audit_fault && legs == 2 && blocks == BLOCKS);
     if (bad_core)
       assert(!installed_ok && !field_sent && sim.app == 22 && core_queried == 1);
     else

@@ -100,6 +100,10 @@ def exercise(Board, folder):
         int(v) for v in re.findall(r"\d+", (folder.parent / "VERSION").read_text())
     ]
     version = bytes(parts).ljust(4, b"\0")
+    package = (folder / "DarkCore-KD87A.bin").read_bytes()
+    assert package[0x9800:0x9804] == p[12:16]
+    assert package[0x9804:0x9810] == b"DCKD87A1" + version
+    assert package[0x9810:0x9814] == p[8:12]
     assert p[17:21] == version and p[21:63] == bytes(42)
     normal = Board(127, identity=page(b))
     normal.start()

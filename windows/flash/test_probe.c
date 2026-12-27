@@ -3,22 +3,6 @@
 #include "guard.c"
 #include <assert.h>
 static unsigned opens, seq, mode, last;
-static int stock_query(char out[STOCK_REPLY]) {
-  if (mode == 8)
-    return 0;
-  memcpy(out, "00f25210200021d00000015520000f5c", 32);
-  for (int i = 32; i < 96; i += 2) {
-    out[i] = '6';
-    out[i + 1] = '1';
-  }
-  if (mode == 10)
-    out[7] = '1';
-  if (mode == 11)
-    out[95] = '2';
-  if (mode == 12)
-    out[31] = 'd';
-  return 1;
-}
 static int connect_device(int boot, int first) {
   assert(!boot && !first);
   opens++;
@@ -32,6 +16,8 @@ static int transfer(HANDLE h, int read, byte *p) {
     last = p[1];
     if (last == 13 && p[2] == 'D')
       last = 100;
+    if (mode >= 8 && mode <= 12)
+      assert(last == 1 || last == 13 || last == 21);
     seq = 0;
     return 1;
   }
@@ -54,11 +40,17 @@ static int transfer(HANDLE h, int read, byte *p) {
     else
       strcpy((char *)p + 6,
              p[4] ? "May  4 2023,14:09:25" : "M252,01,KB,JC,GK8110DPRGB,V1.04.01");
+    if (mode == 8 && p[4] == 1)
+      p[6] = '?';
+    if (mode == 10 && p[4] == 0)
+      p[39] = '9';
+    if (mode == 11)
+      p[63] = 1;
     if (mode == 15)
       p[6] = '?';
   } else if (last == 100) {
     bridge_request(p, SERVICE_INFO | 128);
-    memcpy(p + 17, target_version_bytes, 4);
+    memcpy(p + 17, (byte[]){1, 5, 9, 0}, 4);
     if (mode == 13)
       p[17] = 2;
     if (mode == 14 && opens)
@@ -70,13 +62,16 @@ static int transfer(HANDLE h, int read, byte *p) {
   } else {
     assert(last == 21);
     p[5] = 32;
-    memset(p + 6, mode == 3 && opens ? 'b' : 'a', 32);
+    memset(p + 6, (mode == 3 || mode == 12) && opens ? 'b' : 'a', 32);
   }
   usb_result("ok", 0, 64, 1500);
   return 1;
 }
 int main(void) {
   assert(!same_route(1, 0, 0, L"B", L"HID", L"A", L"HID"));
+  assert(!same_route(1, 0, 0, L"A", L"new", L"A", L"old"));
+  assert(same_route(1, 0, 1, L"A", L"new", L"A", L"old"));
+  assert(!same_route(1, 0, 1, L"B", L"new", L"A", L"old"));
   wchar_t dir[MAX_PATH];
   assert(GetModuleFileNameW(NULL, dir, MAX_PATH));
   *wcsrchr(dir, L'\\') = 0;
@@ -97,7 +92,7 @@ int main(void) {
   profile = 0;
   mode = 9;
   assert(!double_check() && !attempted && !field_sent);
-  puts("PASS DP requires matching independent chip, vector, field pointer and USB field; "
+  puts("PASS USB-only DP: exact firmware and date, zero padding, stable field; "
        "rejects DP to DP");
   puts("PASS preflight rejects unknown firmware, invalid integrity, changed core, version or "
        "field");
