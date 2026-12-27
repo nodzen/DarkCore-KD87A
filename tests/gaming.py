@@ -231,7 +231,47 @@ def measured(Board, rate):
     )
 
 
+def scan_recovery(Board):
+    for idle in (0, 127):
+        b = Board(idle)
+        b.start()
+        # Reject ambiguous startup frames even if all four FIFO slots fill.
+        ambiguous = [(c, r) for c in range(10) for r in range(6)]
+        for _ in range(4):
+            b.frame(ambiguous, drain=False)
+        for _ in range(4):
+            b.poll()
+        b.cmd(4)
+        assert b.scans == 4 and 2 not in b.ready
+        b.frame()
+        b.cmd(4)
+        assert b.scans == 0x85
+        # Hold A and Fn+F1, then stop the timer with an unread frame in the FIFO.
+        chord = A + [(10, 5), (2, 0)]
+        for _ in range(6):
+            b.frame(chord)
+        assert b.packet(2)[1] == 16 and any(b.packet(3))
+        b.frame(chord, drain=False)
+        b.cycle = (b.cycle - 384000) & 0xFFFFFF
+        b.poll()
+        assert b.packet(2) == bytes(21) and b.packet(3) == bytes(3)
+        b.cycle = (b.cycle - 384000) & 0xFFFFFF
+        b.poll()
+        assert struct.unpack("<5IB", b.cmd(5))[4] == 1
+        assert 2 not in b.ready and 3 not in b.ready
+        for _ in range(4):
+            b.frame(A)
+            assert 2 not in b.ready
+        b.frame(A)
+        assert b.packet(2)[1] == 16 and 3 not in b.ready and not b.ops
+    print(
+        "PASS both matrix polarities: calibration retry, full FIFO, watchdog releases "
+        "keys and media once, fresh debounce after restart"
+    )
+
+
 def validate(Board):
+    scan_recovery(Board)
     startup(Board)
     for rate in (1, 2):
         profile(Board, rate)

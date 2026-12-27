@@ -69,7 +69,7 @@ static void gpio_init(void) {
 Keyboard keyboard;
 uint32_t now;
 // ISR owns filling and published; foreground owns consumed and keyboard.
-// No writer can touch an unread slot while the foreground copies it.
+// No writer can touch an unread slot while the foreground processes it.
 static Samples fifo[4];
 static volatile uint32_t published, consumed, missed;
 static uint32_t stamp, serial;
@@ -90,38 +90,26 @@ static void drain(void) {
     return;
   barrier();
   Samples *s = &fifo[consumed & 3];
+  now = s->tick[NCOLS - 1];
   if (calibrated) {
-    now = s->tick[NCOLS - 1];
     if (reserved(6))
       s->raw[6] = s->raw[7] = keyboard.idle;
     keyboard_samples(&keyboard, s);
     if (meter_lease)
       meter_frame(consumed & 3, s);
-    barrier();
-    ++consumed;
-    return;
-  }
-  Samples initial = *s;
-  s = &initial;
-  barrier();
-  ++consumed;
-  now = s->tick[NCOLS - 1];
-  if (!calibrated) {
+  } else {
     unsigned ones = 0;
     for (unsigned i = 0; i < NCOLS; i++)
-      for (unsigned j = 0; j < 7; j++)
+      for (unsigned j = 0; j < NROWS; j++)
         ones += (s->raw[i] >> j) & 1;
-    // Avoid calibrating from a disconnected or indeterminate matrix.
-    if (ones > 38 && ones < 81)
-      return;
-    keyboard.idle = ones >= 81 ? 127 : 0;
-    calibrated = 1;
-    return;
+    // Discard ambiguous frames and retry calibration on the next scan.
+    if (ones <= 38 || ones >= 81) {
+      keyboard.idle = ones >= 81 ? 127 : 0;
+      calibrated = 1;
+    }
   }
-  if (reserved(6))
-    s->raw[6] = s->raw[7] = keyboard.idle;
-  keyboard.count = 1;
-  keyboard_process(&keyboard);
+  barrier();
+  ++consumed;
 }
 __attribute__((noinline)) void poll_once(void) {
   scan_watchdog();
@@ -141,7 +129,7 @@ void reset(void) {
   clocks();
   if (service_start()) {
     SYS(0x100) = 0;
-    keyboard_init(&keyboard, 0, 1);
+    keyboard_init(&keyboard);
     usb_start();
     for (;;)
       poll_once(); // polling only; no scanner, no PWM, SWD intact
@@ -150,7 +138,7 @@ void reset(void) {
   light_init();
   phase_reset();
   SYS(0x100) = 0;
-  keyboard_init(&keyboard, 0, 1);
+  keyboard_init(&keyboard);
   profile_start();
   usb_start();
   TIMER(0) = 0;

@@ -4,7 +4,7 @@
 
 [По-русски](README.ru.md) · [Wiki](docs/wiki/Home.md) · [Build & tests](docs/Build.md) · [Release notes](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
-> **1.0.0-rc.3 · core `C1835225` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
+> **1.0.0-rc.4 · core `EE3DF523` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
 
 | Layer | What it does |
 |---|---|

@@ -2,10 +2,9 @@
 #include "input/filter.h"
 #include "matrix/layout.h"
 
-void keyboard_init(Keyboard *k, uint32_t now, int active_low) {
+void keyboard_init(Keyboard *k) {
   *k = (Keyboard){0};
-  fast_init(&k->board, now, 0);
-  k->idle = active_low ? 127 : 0;
+  k->idle = 127;
   k->input.down_ms = k->input.up_ms = 2;
 }
 
@@ -21,33 +20,6 @@ int keyboard_profile(Keyboard *k, InputProfile input) {
   debounce_gap(&k->filter);
   k->refresh = 1;
   return 1;
-}
-
-Result keyboard_irq(Keyboard *k, Phase event, uint32_t start, uint32_t done, unsigned pc,
-                    unsigned pd) {
-  unsigned c = k->board.scan.col;
-  Result r = fast_irq(&k->board, event, start, done, pc, pd);
-  if (r == INVALID) {
-    k->fault = 1;
-    return r;
-  }
-  if (event != SAMPLE)
-    return r;
-  // Never start halfway through a scan if a slot just became free.
-  if (c == 0) {
-    k->skipping = k->count == 2;
-    k->overruns += k->skipping;
-  }
-  if (!k->skipping) {
-    Samples *out = &k->frames[(k->head + k->count) & 1];
-    out->raw[c] = k->board.scan.raw[c];
-    out->tick[c] = done;
-    if (r == FRAME) {
-      out->serial = k->board.scan.scans;
-      ++k->count;
-    }
-  }
-  return r;
 }
 
 // These six base keys have no alternate Fn binding. Resolve only on a copy;
@@ -127,28 +99,17 @@ static void bind(Keyboard *k) {
   hid_publish(&k->hid, &next);
 }
 
-int keyboard_process(Keyboard *k) {
-  if (k->fault) {
-    k->settled = 0;
-    k->has_layer = 0;
-    ++k->faults;
-    k->count = k->fault = k->serial = 0;
-    debounce_gap(&k->filter);
-    for (unsigned c = 0; c < NCOLS; ++c)
-      k->filter.held[c] = k->previous[c] = k->layered[c] = 0;
-    for (unsigned i = 0; i < PAIRS; ++i)
-      k->first[i] = 0;
-    hid_release(&k->hid);
-    return 1;
-  }
-  if (!k->count)
-    return 0;
-  const Samples *in = &k->frames[k->head];
-  keyboard_samples(k, in);
-  k->head ^= 1;
-  --k->count;
-  return 1;
+void keyboard_release(Keyboard *k) {
+  k->settled = k->has_layer = 0;
+  k->serial = 0;
+  debounce_gap(&k->filter);
+  for (unsigned c = 0; c < NCOLS; ++c)
+    k->filter.held[c] = k->previous[c] = k->layered[c] = 0;
+  for (unsigned i = 0; i < PAIRS; ++i)
+    k->first[i] = 0;
+  hid_release(&k->hid);
 }
+
 void keyboard_samples(Keyboard *k, const Samples *in) {
   // Only reuse the raw comparison after all independent timers settled.
   if (k->settled && !k->refresh && in->serial == k->serial + 1) {

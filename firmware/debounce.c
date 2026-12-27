@@ -1,8 +1,8 @@
 #include "debounce.h"
-static const uint8_t movement[17] = {[1] = 8, [2] = 12, [3] = 8};
+static const uint8_t movement[NCOLS] = {[1] = 8, [2] = 12, [3] = 8};
 
 void debounce_gap(Debounce *s) {
-  for (unsigned c = 0; c < 17; ++c)
+  for (unsigned c = 0; c < NCOLS; ++c)
     s->pending[c] = 0;
 }
 
@@ -22,7 +22,6 @@ static void column(Debounce *s, unsigned c, uint8_t raw, uint32_t tick, uint32_t
     // Only the four physical switches; never accelerate Q/E or Fn neighbours.
     // A second consecutive opposite sample confirms the edge. Unchanged
     // samples, gaps and profile changes clear pending. Explicit 0 ms wins.
-
     if (s->quick_wasd && (movement[c] & s->pending[c] & bit))
       threshold = 0;
     if (!(s->pending[c] & bit)) {
@@ -34,18 +33,6 @@ static void column(Debounce *s, unsigned c, uint8_t raw, uint32_t tick, uint32_t
       s->pending[c] &= ~bit;
     }
   }
-}
-
-void debounce_frame(Debounce *s, const uint8_t raw[17], uint32_t tick, uint32_t down,
-                    uint32_t up) {
-  for (unsigned c = 0; c < 17; ++c)
-    column(s, c, raw[c], tick, down, up);
-}
-
-void debounce_samples(Debounce *s, const uint8_t raw[17], const uint32_t tick[17],
-                      uint32_t down, uint32_t up) {
-  for (unsigned c = 0; c < 17; ++c)
-    column(s, c, raw[c], tick[c], down, up);
 }
 
 void debounce_single(Debounce *s, unsigned c, uint8_t raw, uint32_t tick, uint32_t down,

@@ -267,8 +267,7 @@ static void scan_watchdog(void) {
   __asm volatile("cpsie i" ::: "memory");
   meter_clear();
   ++releases;
-  keyboard.fault = 1;
-  keyboard_process(&keyboard);
+  keyboard_release(&keyboard);
 }
 void diagnostic(unsigned op, uint8_t *p) {
   Health health = {REG(0x9800), keyboard.hid.ep[0].dropped, keyboard.hid.ep[1].dropped, gaps,

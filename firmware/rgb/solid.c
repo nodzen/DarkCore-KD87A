@@ -1,4 +1,4 @@
-#include <stdint.h>
+#include "light.h"
 // Precompute outside the slot ISR. Physical lane levels, not calibrated sRGB.
 // Output: four banks x (six CMPDAT bytes + MSKEN mask); no MMIO.
 void solid_plan(const uint8_t levels[3], uint8_t out[28]) {

@@ -1,9 +1,10 @@
 PASS 202 RU/EN message pairs and format arguments
-1.0.0-rc.3 single APROM, 1 vector table at 0, 24044 bytes code+rodata, id C1835225, SHA256 81dcbe1264db94c2d7a53894fd310797a6c3df9cb52d06c3e3c8ae086ad21dfb
+1.0.0-rc.4 single APROM, 1 vector table at 0, 23680 bytes code+rodata, id EE3DF523, SHA256 307a095a3f467ef023b8b68846a7ff5792ecfebb8e7cd045c6e1d8f4e95844ac
 PASS version, PDID and core match in service and runtime; rejects extra profile data
 PASS 1.0 service Dark Project KD87A UTF-16LE (normal + service), service descriptors, version, identity, 17 interrupted writes, immutable ID, Esc both polarities, normal-mode isolation, corrupt payload
 PASS 1.0 service 512 malformed handoffs, bus reset disarms, FMC fail stops, expected single FE00 erase and CHIPRST request (no LDROM emulation)
 PASS profile: 20 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback
+PASS both matrix polarities: calibration retry, full FIFO, watchdog releases keys and media once, fresh debounce after restart
 PASS 1 kHz: 1/1 1/2 2/1 0/1 1/0 6/4 ms; WASD incl chatter and adjacent Q, saved startup, 16 changes, sticky safety
 PASS 1 kHz: 72000 cycles = 1.500 ms injected over wrap, no chords/NAK/expired sample, STOP; no writes
 PASS 32 wake cycles at 1 kHz: RESUME, consecutive SOF incl wrap, EP0 SETUP, host reset; HID, RGB, Control, no Flash

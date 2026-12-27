@@ -1,7 +1,6 @@
 #include "../board/board.h"
 #include "light.h"
 #define PWM(i, r) REG(0x40058000u + 4096u * (i) + (r))
-extern void solid_plan(const uint8_t levels[3], uint8_t out[28]);
 // A single producer in the foreground. An ISR cannot be preempted by it.
 static uint8_t plan[2][28];
 static volatile uint8_t selected;

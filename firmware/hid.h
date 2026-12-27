@@ -2,7 +2,7 @@
 #define DC_NATIVE_HID_H
 #include <stdint.h>
 
-// Virtual endpoints, single owner. Zero-init = unconfigured, Report protocol.
+// HID endpoints, single owner. Zero-init = unconfigured, Report protocol.
 enum { HID_KEYS, HID_MEDIA, HID_PORTS, HID_DEPTH = 16 };
 typedef struct {
   uint8_t keys[21], media[3];
@@ -28,7 +28,7 @@ typedef struct {
 } Hid;
 typedef enum { BUS_RESET, CONFIGURE, SUSPEND, RESUME } BusEvent;
 
-// Reset, suspend and protocol changes assume the virtual HAL cancels the IN.
+// Reset, suspend and protocol changes assume the USB driver cancels the IN transfer.
 void hid_bus(Hid *h, BusEvent event);
 int hid_protocol(Hid *h, unsigned protocol);
 int hid_idle(Hid *h, unsigned port, unsigned units_4ms);

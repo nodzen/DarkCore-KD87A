@@ -6,7 +6,7 @@
 // Follow one unambiguous NKRO press from a quiet matrix to one IN token.
 // HCLK SysTick counts down and wraps every ~349 ms. Cancel long before wrap.
 unsigned meter_lease;
-uint32_t sample_clock[4][17];
+uint32_t sample_clock[4][NCOLS];
 static Latency result;
 static enum { QUIET, ARMED, FILTERING, WAIT_ACK } state;
 static unsigned serial, column, row, edge, ready, expected;
@@ -45,7 +45,7 @@ void meter_frame(unsigned slot, const Samples *frame) {
   }
   unsigned gap = frame->serial != serial + 1;
   serial = frame->serial;
-  if (gap || h->boot || h->suspended || !h->configured || keyboard.fault ||
+  if (gap || h->boot || h->suspended || !h->configured ||
       (state >= FILTERING && AGE(CLOCK) >= LIMIT)) {
     reject();
     return;
@@ -59,7 +59,7 @@ void meter_frame(unsigned slot, const Samples *frame) {
   unsigned col = 0, bit = 0, held = 0;
   if (state == FILTERING && keyboard.settled) {
     // No pending edges: held is the already masked raw image of this scan.
-    for (unsigned c = 0; c < 17; ++c) {
+    for (unsigned c = 0; c < NCOLS; ++c) {
       if (!keyboard.filter.held[c])
         continue;
       if (c != column || keyboard.filter.held[c] != (1u << row)) {
@@ -70,7 +70,7 @@ void meter_frame(unsigned slot, const Samples *frame) {
       bit = keyboard.filter.held[c];
     }
   } else
-    for (unsigned c = 0; c < 17; c++) {
+    for (unsigned c = 0; c < NCOLS; c++) {
       unsigned bits = (frame->raw[c] ^ keyboard.idle) & ~masks[c] & 127;
       held |= keyboard.filter.held[c];
       if (!bits)

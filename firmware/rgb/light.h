@@ -1,5 +1,6 @@
 #pragma once
 #include "../device/wire.h"
+void solid_plan(const uint8_t levels[3], uint8_t out[28]);
 // Only the matrix ISR unmasks outputs, and only after sampling the inputs.
 void light_park(void);
 void light_init(void);

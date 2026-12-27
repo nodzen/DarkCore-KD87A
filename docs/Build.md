@@ -1,4 +1,4 @@
-# Build and reproduce 1.0.0-rc.3
+# Build and reproduce 1.0.0-rc.4
 
 The project is self-contained. No device, stock binary, registry export, HID capture or private SDK is an input. Paths below are relative to the root of this repository. Do not use `python -O`.
 
@@ -21,4 +21,4 @@ python3 tools/bundle.py
 - `tools/bundle.py` checks all three reference hashes in `docs/SHA256SUMS`, the independent Windows version and the descriptor and checksum of the BIN, writes a deterministic three-file archive and prints digests. It deliberately refuses any mismatched output. A different build needs its own qualification and release identity. Comparing the three file hashes is more portable than comparing ZIP compression across zlib implementations.
 - CI builds both targets and runs the ARM suite. Win64 execution and real-board tests are separate release gates. Never use CI output as a hardware-approved build by default.
 
-[Release checklist](Release.md) · [RC3 checksums](SHA256SUMS) · [Offline results](Test-results.txt) · [Wiki](wiki/Home.md)
+[Release checklist](Release.md) · [RC4 checksums](SHA256SUMS) · [Offline results](Test-results.txt) · [Wiki](wiki/Home.md)

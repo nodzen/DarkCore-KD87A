@@ -9,7 +9,7 @@ obj=$(mktemp -d)
 trap 'rm -rf "$obj"' EXIT
 export LC_ALL=C
 # Keep link order explicit: register layout and instruction cost are tested on the linked binary.
-for f in service/service solid rgb/light input/meter board/startup board/usbd board/control board/fmc device/storage device/usb keyboard debounce fast scan hid; do
+for f in service/service rgb/solid rgb/light input/meter board/startup board/usbd board/control board/fmc device/storage device/usb keyboard debounce hid; do
   opt=-Oz
   case "$f" in board/startup|board/usbd|rgb/light|keyboard|debounce|hid) opt=-O2;; esac
   o="$obj/${f##*/}.o"
