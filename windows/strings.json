@@ -1,0 +1,806 @@
+{
+  "Active": {
+    "ru": "Активно: %d Гц   ·   USB 1000",
+    "en": "Active: %d Hz   ·   USB 1000"
+  },
+  "AppBack": {
+    "ru": "Клавиатура подключилась. Проверяю установленную версию…",
+    "en": "Keyboard reconnected. Checking installed firmware…"
+  },
+  "Apply": {
+    "ru": "Применить временно",
+    "en": "Apply temporarily"
+  },
+  "Average": {
+    "ru": "Средняя: %ls",
+    "en": "Average: %ls"
+  },
+  "BadReceipt": {
+    "ru": "Неполный файл .usb или отличие от образа. Не повторяйте запись автоматически.",
+    "en": "Incomplete or mismatched .usb file. Do not retry automatically."
+  },
+  "BadReply": {
+    "ru": "Ответ не прошёл проверку.",
+    "en": "Invalid keyboard response."
+  },
+  "BeforeBoot": {
+    "ru": "до загрузчика",
+    "en": "before loader"
+  },
+  "BeforeEntry": {
+    "ru": "Остановка до команды входа в загрузчик.",
+    "en": "Stopped before entering the bootloader."
+  },
+  "BlockRead": {
+    "ru": "Нет полного подтверждения блока",
+    "en": "Incomplete block response"
+  },
+  "BlockSend": {
+    "ru": "Блок не отправлен",
+    "en": "Block was not sent"
+  },
+  "Blue": {
+    "ru": "Синий",
+    "en": "Blue"
+  },
+  "Busy": {
+    "ru": "Операция выполняется. Не отключайте клавиатуру.",
+    "en": "Working. Keep the keyboard connected and the PC on."
+  },
+  "Changed": {
+    "ru": "Язык изменён. Настройки клавиатуры не менялись.",
+    "en": "Language changed. Keyboard settings were not changed."
+  },
+  "Check": {
+    "ru": "1. Проверить",
+    "en": "1. Check"
+  },
+  "CheckExpired": {
+    "ru": "Время допуска истекло. Запись не начата.",
+    "en": "Check expired. No write started."
+  },
+  "CheckFailed": {
+    "ru": "Проверка не пройдена. Запись запрещена.",
+    "en": "Check failed. Writing is disabled."
+  },
+  "CheckOk": {
+    "ru": "Чип M252SD2AE подтверждён. Ревизию платы нужно сверить вручную.",
+    "en": "M252SD2AE confirmed. Check the PCB revision manually."
+  },
+  "Checkpoint": {
+    "ru": "Сохранение или проверка локальной копии не удалась",
+    "en": "Could not save or verify the local copy"
+  },
+  "Complete": {
+    "ru": "сеанс завершён",
+    "en": "session complete"
+  },
+  "Confirm": {
+    "ru": "Заменить %ls на %ls?\n%ls\n\nБудут записаны все 64 КиБ. Настройки сбросятся. При обрыве может потребоваться SWD. После возврата на DP для установки DarkCore нужен SWD. Не отключайте питание.\n\nНачать запись?",
+    "en": "Replace %ls with %ls?\n%ls\n\nThe full 64 KiB will be replaced. Settings will reset. Failure may require SWD recovery. Reinstalling DarkCore after restoring DP requires SWD. Do not interrupt power.\n\nWrite now?"
+  },
+  "ConfirmTitle": {
+    "ru": "DarkCore Flash · Подтверждение записи",
+    "en": "DarkCore Flash · Confirm write"
+  },
+  "CoreConfirmed": {
+    "ru": "Идентификатор ядра и чип подтверждены. Проверяю итог сеанса.",
+    "en": "Core and chip confirmed. Checking final result."
+  },
+  "Countdown": {
+    "ru": "%ls\nПроверка действительна ещё %u:%02u",
+    "en": "%ls\nCheck valid for %u:%02u"
+  },
+  "Custom": {
+    "ru": "Свой цвет…",
+    "en": "Custom…"
+  },
+  "Cyan": {
+    "ru": "Голубой",
+    "en": "Cyan"
+  },
+  "Debounce": {
+    "ru": "Фильтр нажатий",
+    "en": "Key debounce"
+  },
+  "Destination": {
+    "ru": "Целевая прошивка",
+    "en": "Target firmware"
+  },
+  "Detail": {
+    "ru": "%hs · %02X %hs, часть %u: %hs",
+    "en": "%hs · %02X %hs, part %u: %hs"
+  },
+  "DeviceChanged": {
+    "ru": "Устройство, версия или служебное поле изменились. Запись отменена.",
+    "en": "Device, version or factory field changed. Write cancelled."
+  },
+  "DiagTitle": {
+    "ru": "Диагностика KD87A",
+    "en": "KD87A diagnostics"
+  },
+  "Diagnostics": {
+    "ru": "Диагностика",
+    "en": "Diagnostics"
+  },
+  "Disconnected": {
+    "ru": "Нет связи с DarkCore 1.0. Закройте Flash, подключите USB без Esc и нажмите «Прочитать».",
+    "en": "No DarkCore 1.0 connection. Close Flash, connect without Esc and click Read."
+  },
+  "Echo": {
+    "ru": "Номер блока или содержимое ответа не совпало",
+    "en": "Block number or contents did not match"
+  },
+  "EmptyLogs": {
+    "ru": "Пока нет журналов записи.",
+    "en": "No update logs yet."
+  },
+  "EmptyTime": {
+    "ru": "— мс",
+    "en": "— ms"
+  },
+  "EndSession": {
+    "ru": "1366 блоков и финал подтверждены. Версия и поле 15 совпали. Это не чтение всей флеш.",
+    "en": "1366 blocks and final reply confirmed. Version and ID matched. Not a full flash readback."
+  },
+  "EnterService": {
+    "ru": "KD87A не найдена. Закройте Control. Для DarkCore подключите USB с зажатым Esc. Для DP — без Esc.",
+    "en": "KD87A not found. Close Control. Connect with Esc held for DarkCore or without Esc for DP."
+  },
+  "Entry": {
+    "ru": "Переход не подтверждён",
+    "en": "Bootloader entry not confirmed"
+  },
+  "Expired": {
+    "ru": "Допуск истёк или не удалось запретить сон. Выполните проверку заново.",
+    "en": "Check expired or sleep could not be blocked. Check again."
+  },
+  "Failed": {
+    "ru": "проверка не прошла",
+    "en": "check failed"
+  },
+  "Fallback": {
+    "ru": "%lsПрофиль %u Гц · защита: %d Гц.\nПодробности в диагностике. Сброс защиты — переподключение USB.",
+    "en": "%lsRequested %u Hz · safety limit: %d Hz.\nSee Diagnostics. Reconnect USB to clear the limit."
+  },
+  "FastHint": {
+    "ru": "2 скана · кроме режима 0 мс",
+    "en": "2 scans · except at 0 ms"
+  },
+  "FastWASD": {
+    "ru": "Быстрые WASD",
+    "en": "Fast WASD"
+  },
+  "FieldRead": {
+    "ru": "Поле 15 после возврата не подтверждено",
+    "en": "Device field not verified after return"
+  },
+  "FieldSend": {
+    "ru": "Не удалось передать поле 16",
+    "en": "Could not restore the device field"
+  },
+  "Filtering": {
+    "ru": "Проверка нажатия…",
+    "en": "Checking key press…"
+  },
+  "FinalEcho": {
+    "ru": "Финальное эхо отличается",
+    "en": "Final reply did not match"
+  },
+  "FinalRead": {
+    "ru": "Нет полного финального ответа. Возможно, плата уже перезапустилась",
+    "en": "Missing final reply. The board may have restarted"
+  },
+  "FinalSend": {
+    "ru": "Ошибка передачи финального пакета",
+    "en": "Could not send the final packet"
+  },
+  "Firmware": {
+    "ru": "Прошивка: %ls",
+    "en": "Firmware: %ls"
+  },
+  "FirstFault": {
+    "ru": "Первый сбой: %ls\nСкан №%u  ·  колонка %u  ·  очередь %u/4\nПериод %u  ·  чтение %u  ·  выбор %u тиков",
+    "en": "First fault: %ls\nScan #%u  ·  column %u  ·  queue %u/4\nPeriod %u  ·  read %u  ·  setup %u ticks"
+  },
+  "FirstWins": {
+    "ru": "Первая",
+    "en": "First wins"
+  },
+  "FlashFailed": {
+    "ru": "Установка не подтверждена. Не отключайте USB и не повторяйте запись. Сохраните журнал.",
+    "en": "Installation unconfirmed. Keep USB connected. Save the log and do not retry."
+  },
+  "FlashTitle": {
+    "ru": "DarkCore Flash · KD87A",
+    "en": "DarkCore Flash · KD87A"
+  },
+  "Four": {
+    "ru": "4 мс",
+    "en": "4 ms"
+  },
+  "FullImage": {
+    "ru": "64 КБ    /    полная замена",
+    "en": "64 KiB    /    full replacement"
+  },
+  "Generation": {
+    "ru": "Номер записи изменился.",
+    "en": "The save number changed."
+  },
+  "Green": {
+    "ru": "Зелёный",
+    "en": "Green"
+  },
+  "HealthReport": {
+    "ru": "Ядро %08X  ·  режим %d Гц\nПоследнее снижение частоты: %ls\n\nМинимальный запас в текущем режиме\nДатчики: %ls   ·   Таймер: %ls\n\nЗа время работы\nВыдержка: %u   ·   Таймер: %u   ·   Поздний выбор: %u\nПереполнения очереди сканов: %u\nСброшено HID: клавиши %u, мультимедиа %u\nРазрывы нумерации USB: %u\nАварийные отпускания: %u\n\n%ls",
+    "en": "Core %08X  ·  mode %d Hz\nLast fallback: %ls\n\nMinimum margin in this mode\nSensor: %ls   ·   Timer: %ls\n\nSince power-on\nSettle: %u   ·   Timer: %u   ·   Late selection: %u\nScan queue overflows: %u\nDropped HID: keyboard %u, media %u\nUSB sequence gaps: %u\nEmergency releases: %u\n\n%ls"
+  },
+  "History": {
+    "ru": "История",
+    "en": "History"
+  },
+  "IOError": {
+    "ru": "%hs · %02X %hs, часть %u: %hs · %lu/64 байт · Win32 %lu · %lld мкс",
+    "en": "%hs · %02X %hs, part %u: %hs · %lu/64 bytes · Win32 %lu · %lld µs"
+  },
+  "ImageInfo": {
+    "ru": "%ls   •   65 536 байт   •   1366 блоков   •   SHA-256: %.12hs…",
+    "en": "%ls   •   65,536 bytes   •   1366 blocks   •   SHA-256: %.12hs…"
+  },
+  "Incomplete": {
+    "ru": "неполная / отличается",
+    "en": "incomplete or different"
+  },
+  "IncompleteLog": {
+    "ru": "Журнал неполный. Не использовать для возобновления.",
+    "en": "Incomplete log. Do not use it to resume."
+  },
+  "Install": {
+    "ru": "2. Установить DarkCore",
+    "en": "2. Install DarkCore"
+  },
+  "Installed": {
+    "ru": "Сейчас: %ls    →    Цель: %ls",
+    "en": "Installed: %ls    →    Target: %ls"
+  },
+  "InvalidImage": {
+    "ru": "Проверка образа не прошла.",
+    "en": "Firmware file validation failed."
+  },
+  "KeepPower": {
+    "ru": "Не отключайте питание и не повторяйте запись. Сохраните журнал.",
+    "en": "Keep power connected. Do not retry. Save the log."
+  },
+  "LabOnly": {
+    "ru": "Сборка не проверена на плате. Для восстановления может понадобиться SWD.",
+    "en": "Not yet hardware-tested. Recovery may require SWD."
+  },
+  "Last": {
+    "ru": "Последний результат",
+    "en": "Last result"
+  },
+  "LastWins": {
+    "ru": "Последняя",
+    "en": "Last wins"
+  },
+  "LateColumn": {
+    "ru": "поздний выбор колонки",
+    "en": "late column selection"
+  },
+  "LightOff": {
+    "ru": "Выключена",
+    "en": "Off"
+  },
+  "Lighting": {
+    "ru": "Подсветка",
+    "en": "Lighting"
+  },
+  "Loader": {
+    "ru": "3F00 подключён. Проверяю эхо каждого пакета…",
+    "en": "Bootloader connected. Verifying each block…"
+  },
+  "LocalClock": {
+    "ru": "автономно",
+    "en": "free-running"
+  },
+  "Log": {
+    "ru": "Журнал операции",
+    "en": "Activity log"
+  },
+  "LogFailed": {
+    "ru": "Ошибка записи журнала.",
+    "en": "Could not write the log."
+  },
+  "LogRequired": {
+    "ru": "Журнал недоступен. Запись отменена.",
+    "en": "Log unavailable. Write cancelled."
+  },
+  "LongPath": {
+    "ru": "длинный путь",
+    "en": "path too long"
+  },
+  "Margin": {
+    "ru": "%u,%02u мкс",
+    "en": "%u.%02u µs"
+  },
+  "Matched": {
+    "ru": "Версия и поле устройства совпали при повторном подключении.",
+    "en": "Firmware and device field matched on the second check."
+  },
+  "Measured": {
+    "ru": "≈ %lu Гц   /   пропусков: %lu",
+    "en": "≈ %lu Hz   /   missed: %lu"
+  },
+  "MeterFailed": {
+    "ru": "Замер прерван. Проверьте USB и нажмите «Прочитать».",
+    "en": "Measurement interrupted. Check USB and click Read."
+  },
+  "MeterHint": {
+    "ru": "Нажмите «Начать замер»",
+    "en": "Click Start test"
+  },
+  "MeterScope": {
+    "ru": "От скана, без Windows и игры",
+    "en": "From scan · excludes OS and game"
+  },
+  "MeterTitle": {
+    "ru": "Задержка до USB ACK",
+    "en": "Latency to USB ACK"
+  },
+  "Mismatch": {
+    "ru": "Ответ приложения не совпал, поле 16 не отправлено",
+    "en": "Unexpected firmware. Device field not sent"
+  },
+  "MissingBin": {
+    "ru": "Нужен оригинальный DarkCore-KD87A.bin из комплекта Flash. Проверьте SHA-256.",
+    "en": "Use DarkCore-KD87A.bin from this Flash release. Check SHA-256."
+  },
+  "MissingDP": {
+    "ru": "Нет подходящего DP.bin. Возврат недоступен.",
+    "en": "No matching DP.bin. Restore is unavailable."
+  },
+  "Movement": {
+    "ru": "Движение в игре",
+    "en": "Movement"
+  },
+  "NativeHint": {
+    "ru": "DarkCore %ls · Настройки сбросятся. С DP V1.04.01 нужен OpenOCD по SWD.",
+    "en": "DarkCore %ls · Resets settings. From DP V1.04.01, connect OpenOCD via SWD."
+  },
+  "NeedDP": {
+    "ru": "Положите оригинальный DP.bin V1.04.01 рядом с Flash. Другие версии не подходят.",
+    "en": "Put the original DP.bin V1.04.01 next to Flash. Other files are not supported."
+  },
+  "NeedNKRO": {
+    "ru": "Нужен режим USB NKRO",
+    "en": "USB NKRO mode required"
+  },
+  "Neutral": {
+    "ru": "Нейтраль",
+    "en": "Neutral"
+  },
+  "NoAck": {
+    "ru": "Нет подтверждения. Повторите чтение настроек.",
+    "en": "No confirmation. Read the profile again."
+  },
+  "NoApp": {
+    "ru": "Возврат на исходный интерфейс не подтверждён",
+    "en": "Keyboard did not return to the original interface"
+  },
+  "NoBoot": {
+    "ru": "Нет единственного 3F00 на исходном порту",
+    "en": "Expected one bootloader on the original port"
+  },
+  "NoCombos": {
+    "ru": "Без Fn и сочетаний",
+    "en": "No Fn or combinations"
+  },
+  "NoData": {
+    "ru": "нет данных",
+    "en": "no data"
+  },
+  "NoDevice": {
+    "ru": "Клавиатура не подключена",
+    "en": "Keyboard not connected"
+  },
+  "NoDiagnostics": {
+    "ru": "Не удалось прочитать диагностику. Настройки не изменены.",
+    "en": "Could not read diagnostics. No settings changed."
+  },
+  "NoFault": {
+    "ru": "Сбоев сканера не зафиксировано.",
+    "en": "No scanner faults recorded."
+  },
+  "NoJournal": {
+    "ru": "Не удалось открыть журнал проверки.",
+    "en": "Could not create the check log."
+  },
+  "NoReceipt": {
+    "ru": "Не удалось создать файл обмена. Вход отменён.",
+    "en": "Could not create a transfer record. Entry cancelled."
+  },
+  "NoReply": {
+    "ru": "USB: нет ответа клавиатуры.",
+    "en": "USB: the keyboard did not respond."
+  },
+  "NoScans": {
+    "ru": "USB отвечает, но сканирование не подтверждено. Отпустите клавиши.",
+    "en": "USB responded but scanning was not confirmed. Release all keys."
+  },
+  "NoSessions": {
+    "ru": "Нет журналов сеансов.",
+    "en": "No session logs."
+  },
+  "NoTrace": {
+    "ru": "нет трассы",
+    "en": "no trace"
+  },
+  "NoWrite": {
+    "ru": "без записи",
+    "en": "no write"
+  },
+  "Nominal": {
+    "ru": "Режим %d Гц  ·  пропусков: %lu",
+    "en": "Mode %d Hz  ·  missed: %lu"
+  },
+  "None": {
+    "ru": "нет",
+    "en": "none"
+  },
+  "NormalHint": {
+    "ru": "Обычный фильтр WASD",
+    "en": "Standard WASD filter"
+  },
+  "Off": {
+    "ru": "Выкл.",
+    "en": "Off"
+  },
+  "Offline": {
+    "ru": "Тест без USB",
+    "en": "Offline test"
+  },
+  "One": {
+    "ru": "1 мс",
+    "en": "1 ms"
+  },
+  "OneK": {
+    "ru": "1000 Гц",
+    "en": "1000 Hz"
+  },
+  "OneKey": {
+    "ru": "По одной клавише за раз",
+    "en": "One key at a time"
+  },
+  "Orange": {
+    "ru": "Оранжевый",
+    "en": "Orange"
+  },
+  "OtherApp": {
+    "ru": "Закройте другое окно Flash или Control.",
+    "en": "Close the other Flash or Control window first."
+  },
+  "OtherChip": {
+    "ru": "Неожиданный чип 0x%08X. Установка не подтверждена. Сохраните журнал.",
+    "en": "Unexpected chip 0x%08X. Installation unconfirmed. Keep the log."
+  },
+  "Pairs": {
+    "ru": "1367 пар совпали",
+    "en": "1367 pairs matched"
+  },
+  "Passed": {
+    "ru": "проверка пройдена",
+    "en": "check passed"
+  },
+  "Pending": {
+    "ru": "Изменения пока не применены. Замер использует активный профиль.",
+    "en": "Not applied yet. Measurement uses the active profile."
+  },
+  "Pink": {
+    "ru": "Розовый",
+    "en": "Pink"
+  },
+  "Prep": {
+    "ru": "Не совпал ответ перед входом",
+    "en": "Invalid response before entry"
+  },
+  "Press": {
+    "ru": "Нажатие",
+    "en": "Press"
+  },
+  "ProfileState": {
+    "ru": "%ls  ·  %ls  ·  запись №%lu",
+    "en": "%ls  ·  %ls  ·  save #%lu"
+  },
+  "Queue": {
+    "ru": " · очередь",
+    "en": " · queue"
+  },
+  "RamProbe": {
+    "ru": "RAM-проба",
+    "en": "RAM test"
+  },
+  "RateInfo": {
+    "ru": "Сканер ≈%lu / %d Гц  ·  пропуски: %lu\nUSB 1 кГц  ·  %ls%ls%ls%ls",
+    "en": "Scanner ≈%lu / %d Hz  ·  missed: %lu\nUSB 1 kHz  ·  %ls%ls%ls%ls"
+  },
+  "Read": {
+    "ru": "Прочитать",
+    "en": "Read"
+  },
+  "ReadAgain": {
+    "ru": "Повторите чтение настроек.",
+    "en": "Read the profile again."
+  },
+  "ReadOnly": {
+    "ru": "Проверка пройдена. Записи не было. Загрузчик не вызывался.",
+    "en": "Check passed. No write or bootloader entry."
+  },
+  "ReadOnlyHint": {
+    "ru": "Закройте Control. Проверка не меняет прошивку.",
+    "en": "Close Control. Check does not change the firmware."
+  },
+  "ReadbackFailed": {
+    "ru": "Ошибка сверки данных Flash.",
+    "en": "Flash readback did not match."
+  },
+  "Ready": {
+    "ru": "Для записи нужна свежая проверка. USB-откат после сбоя не гарантирован.",
+    "en": "Check the keyboard first. USB recovery after a failed write is not guaranteed."
+  },
+  "Recovery": {
+    "ru": "\nКомпенсации выдержки: %u\nСбросы USB: %u  ·  Автоподключения: %u\n",
+    "en": "\nSettle corrections: %u\nUSB resets: %u  ·  Reconnects: %u\n"
+  },
+  "Red": {
+    "ru": "Красный",
+    "en": "Red"
+  },
+  "Reject1": {
+    "ru": "Загрузчик: статус 1",
+    "en": "Bootloader: status 1"
+  },
+  "Reject2": {
+    "ru": "Загрузчик: статус 2",
+    "en": "Bootloader: status 2"
+  },
+  "Release": {
+    "ru": "Отпускание",
+    "en": "Release"
+  },
+  "ReleaseAll": {
+    "ru": "Отпустите все клавиши",
+    "en": "Release all keys"
+  },
+  "Restore": {
+    "ru": "2. Вернуть DP",
+    "en": "2. Restore DP"
+  },
+  "RetryCheck": {
+    "ru": "Нет ответа. Повторяю обе проверки на том же порту, без записи.",
+    "en": "No response. Repeating both checks on the same port, without writing."
+  },
+  "ReturnHint": {
+    "ru": "DP.bin V1.04.01 · Из DarkCore. Нужен оригинальный файл рядом с Flash. Для обратного перехода на DarkCore понадобится SWD.",
+    "en": "DP.bin V1.04.01 · From DarkCore. Supply the original file next to Flash. Reinstalling DarkCore from DP requires SWD."
+  },
+  "ReturnOption": {
+    "ru": "Возврат · нужен отдельный DP.bin",
+    "en": "Restore factory DP · separate file"
+  },
+  "Returned": {
+    "ru": "Установка DP подтверждена. Закройте Flash.",
+    "en": "DP restore confirmed. Close Flash."
+  },
+  "SampleCount": {
+    "ru": "Замеров: %u · пропущено: %u",
+    "en": "Samples: %u · skipped: %u"
+  },
+  "Save": {
+    "ru": "Сохранить в клавиатуре",
+    "en": "Save to keyboard"
+  },
+  "SaveColor": {
+    "ru": "Примените временно или сохраните цвет вместе с настройками клавиш.",
+    "en": "Apply temporarily or save the colour with the keyboard settings."
+  },
+  "SaveFailed": {
+    "ru": "Ошибка записи во Flash.",
+    "en": "Flash write failed."
+  },
+  "SaveUnconfirmed": {
+    "ru": "Сохранение не подтверждено. Нажмите «Прочитать».",
+    "en": "Save not confirmed. Click Read."
+  },
+  "Saved": {
+    "ru": "Сохранено и проверено",
+    "en": "Saved and verified"
+  },
+  "SavedPrefix": {
+    "ru": "Сохранено. ",
+    "en": "Saved. "
+  },
+  "ScanQueue": {
+    "ru": "очередь сканов",
+    "en": "scan queue"
+  },
+  "ScanTitle": {
+    "ru": "Сканирование",
+    "en": "Scan rate"
+  },
+  "Scanning": {
+    "ru": "Сканирование активно",
+    "en": "Scanner active"
+  },
+  "SendFailed": {
+    "ru": "USB: запрос не отправлен.",
+    "en": "USB: could not send the request."
+  },
+  "Sensors": {
+    "ru": " · датчики",
+    "en": " · sensors"
+  },
+  "ServiceHint": {
+    "ru": "DarkCore — подключите с зажатым Esc. Заводская DP — без Esc, с проверкой по SWD.",
+    "en": "DarkCore — connect with Esc held. Factory DP — connect without Esc and verify via SWD."
+  },
+  "Settle": {
+    "ru": "выдержка датчика",
+    "en": "sensor settling"
+  },
+  "SimFailed": {
+    "ru": "Ошибка виртуального прогона.",
+    "en": "Offline test failed."
+  },
+  "SimPassed": {
+    "ru": "Модель: 1366 эхо, финал и поле 15 совпали. Реальный USB не использован.",
+    "en": "Offline test passed: 1366 blocks, final reply and ID. No USB device was used."
+  },
+  "Six": {
+    "ru": "6 мс",
+    "en": "6 ms"
+  },
+  "SnapHint": {
+    "ru": "Какая клавиша сработает, если зажать обе",
+    "en": "Which key wins when both are held?"
+  },
+  "StartFailed": {
+    "ru": "Не удалось запустить операцию.",
+    "en": "Could not start the operation."
+  },
+  "StartMeter": {
+    "ru": "Начать замер",
+    "en": "Start test"
+  },
+  "Stock": {
+    "ru": "DP V1.04.01 не сообщает ID чипа. Нужен OpenOCD на этом ПК и SWD на этой же плате. Записи не было.",
+    "en": "DP V1.04.01 cannot report the chip ID. Connect SWD to this board and run OpenOCD locally. Nothing was written."
+  },
+  "StockAlready": {
+    "ru": "На клавиатуре уже установлена DP V1.04.01. Повторная запись не нужна.",
+    "en": "DP V1.04.01 is already installed. No restore needed."
+  },
+  "StopMeter": {
+    "ru": "Остановить",
+    "en": "Stop"
+  },
+  "Stopped": {
+    "ru": "остановлен",
+    "en": "stopped"
+  },
+  "Success": {
+    "ru": "Установка DarkCore подтверждена. Закройте Flash и переподключите USB без Esc.",
+    "en": "DarkCore installation confirmed. Close Flash and reconnect USB without Esc."
+  },
+  "SwdMismatch": {
+    "ru": "Данные SWD и USB не совпали или чип не подтверждён. До записи не дошло.",
+    "en": "SWD and USB do not match or the chip is unverified. No write started."
+  },
+  "Synced": {
+    "ru": "синхронно",
+    "en": "synchronised"
+  },
+  "TapKey": {
+    "ru": "Нажмите и отпустите A",
+    "en": "Press and release A"
+  },
+  "TempApplied": {
+    "ru": "Применено в ОЗУ",
+    "en": "Applied until disconnect"
+  },
+  "Time": {
+    "ru": "%u,%03u мс",
+    "en": "%u.%03u ms"
+  },
+  "Timer": {
+    "ru": " · таймер",
+    "en": " · timer"
+  },
+  "TimerExpired": {
+    "ru": "истёк период таймера",
+    "en": "timer period expired"
+  },
+  "ToReport": {
+    "ru": "До отчёта: %ls",
+    "en": "To report: %ls"
+  },
+  "Transfer": {
+    "ru": "Не подтверждён транспорт",
+    "en": "Transfer not confirmed"
+  },
+  "Two": {
+    "ru": "2 мс",
+    "en": "2 ms"
+  },
+  "TwoK": {
+    "ru": "2000 Гц",
+    "en": "2000 Hz"
+  },
+  "Unavailable": {
+    "ru": "не определена",
+    "en": "not detected"
+  },
+  "Unconfirmed": {
+    "ru": "Проверка DarkCore после записи не прошла. Не повторяйте установку.",
+    "en": "DarkCore could not be verified after writing. Do not retry."
+  },
+  "Unexpected": {
+    "ru": "Неожиданный ответ загрузчика",
+    "en": "Unexpected bootloader response"
+  },
+  "Unknown": {
+    "ru": "Не удалось подтвердить модель или версию. Поддерживаются только DarkCore 1.0 и DP V1.04.01.",
+    "en": "Unknown model or version. Only DarkCore 1.0 and DP V1.04.01 are supported."
+  },
+  "UnknownResult": {
+    "ru": "Неизвестный результат",
+    "en": "Unknown result"
+  },
+  "Unsaved": {
+    "ru": "Есть изменения. Примените их до отключения USB или сохраните в клавиатуре.",
+    "en": "Unsaved changes. Apply temporarily or save to the keyboard."
+  },
+  "VerifiedReceipt": {
+    "ru": "Файл .usb: все 1367 пар сверены с выбранным образом.",
+    "en": "All 1367 request and reply pairs matched the selected image."
+  },
+  "Violet": {
+    "ru": "Фиолетовый",
+    "en": "Violet"
+  },
+  "WaitLoader": {
+    "ru": "Ожидаю 3F00 на исходном порту…",
+    "en": "Waiting for the bootloader on the original USB port…"
+  },
+  "WaitReturn": {
+    "ru": "Финальный ответ совпал. Ожидаю C345 на том же порту…",
+    "en": "Last reply matched. Waiting for the keyboard on the same port…"
+  },
+  "Waiting": {
+    "ru": "Ожидание подключения",
+    "en": "Waiting for keyboard"
+  },
+  "WaitingACK": {
+    "ru": "Ожидание USB ACK…",
+    "en": "Waiting for USB ACK…"
+  },
+  "White": {
+    "ru": "Белый",
+    "en": "White"
+  },
+  "WrongBuild": {
+    "ru": "Обнаружена другая сборка. Используйте Control из её комплекта. Запись отключена.",
+    "en": "Different build detected. Use Control from that release. Writing is disabled."
+  },
+  "WrongChip": {
+    "ru": "Нет подтверждения M252SD2AE или целостности ядра. Остановлено до записи.",
+    "en": "Could not confirm M252SD2AE or core integrity. Stopped before writing."
+  },
+  "Yellow": {
+    "ru": "Жёлтый",
+    "en": "Yellow"
+  },
+  "Zero": {
+    "ru": "0 мс",
+    "en": "0 ms"
+  }
+}

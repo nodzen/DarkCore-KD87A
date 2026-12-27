@@ -1,0 +1,32 @@
+PASS 201 RU/EN message pairs and format arguments
+1.0.0-rc.2 single APROM, 1 vector table at 0, 24044 bytes code+rodata, id BC835225, SHA256 36029fea4928522dbead6a76585d486203ce1a8999d073797bc8e6390e36830f
+PASS version, PDID and core match in service and runtime; rejects extra profile data
+PASS 1.0 service Dark Project KD87A UTF-16LE (normal + service), service descriptors, version, identity, 17 interrupted writes, immutable ID, Esc both polarities, normal-mode isolation, corrupt payload
+PASS 1.0 service 512 malformed handoffs, bus reset disarms, FMC fail stops, expected single FE00 erase and CHIPRST request (no LDROM emulation)
+PASS profile: 20 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback
+PASS 1 kHz: 1/1 1/2 2/1 0/1 1/0 6/4 ms; WASD incl chatter and adjacent Q, saved startup, 16 changes, sticky safety
+PASS 1 kHz: 72000 cycles = 1.500 ms injected over wrap, no chords/NAK/expired sample, STOP; no writes
+PASS 32 wake cycles at 1 kHz: RESUME, consecutive SOF incl wrap, EP0 SETUP, host reset; HID, RGB, Control, no Flash
+PASS 2 kHz: 1/1 1/2 2/1 0/1 1/0 6/4 ms; WASD incl chatter and adjacent Q, saved startup, 16 changes, sticky safety
+PASS 2 kHz: 72000 cycles = 1.500 ms injected over wrap, no chords/NAK/expired sample, STOP; no writes
+PASS 32 wake cycles at 2 kHz: RESUME, consecutive SOF incl wrap, EP0 SETUP, host reset; HID, RGB, Control, no Flash
+PASS ATTR/BUSIF race, BIOS boot -> Windows NKRO, stalled EP0 one bounded D+ retry, no detach in configured suspend, normal enumeration or service, zero writes
+PASS 20 profile paths: both RGB/2k orders, levels 0..100, apply/save + restart; model2 +8 MMIO +4 IRQ, P706->694. Peak setup 496 of 534 ticks
+PASS forced P694 start80 setup544: 3 late column-0 faults, active 1k latched, saved request 2k
+PASS Win64 measured scan rate, frame counter wrap and telemetry
+PASS Control read-only DN_STATS: compensated slots, USB resets and reattachments
+PASS Control read-only diagnostics, min margins, first fault, last slowdown; no setting changes
+PASS auto/manual RU/EN; language changes preserve the pending profile without HID writes
+PASS persistent timing field: empty, armed, 1.500 ms poll, 2.000 ms at Stop
+PASS Control independent 1 ms filters, 1/2 kHz, WASD, live timing, pending editor unchanged
+PASS rebase measured rate after 2->1 kHz fallback during apply; requested rate unchanged
+PASS Control diagnostics -> APPLY -> SAVE on same HID handle; CRC error and stopped scanner allow read-only diagnostics, no writes
+PASS Native palette, custom RGB 13/27/192, brightness, SAVE, stats preserve profile, off, phase lock
+PASS Control refuses mismatched build, chip, version and malformed info before APPLY/SAVE
+PASS Win64 Control (mock HID): apply, save, RAM probe, reject seq, signature, report ID, CRC, stalled or uncalibrated scanner, lost SAVE and FMC errors without retry
+PASS hidden Windows controls: all profiles, no initial write, confirmation gate, switch, expiry, busy, single-use stop. No device opened.
+PASS DP requires matching independent chip, vector, field pointer and USB field; rejects DP to DP
+PASS preflight rejects unknown firmware, invalid integrity, changed core, version or field
+PASS preflight retries both checks after timeout; stops on second timeout or missing port
+PASS simulated DP to DarkCore; mismatched returned core blocks factory field restore
+PASS DarkCore 1.0 update, receipt+ARM replies, 2759 cuts, 1367 faults, malformed/missing BIN, simulated return, wrong identity

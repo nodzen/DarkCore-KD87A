@@ -1,0 +1,39 @@
+# DarkCore · KD87A
+
+**Independent keyboard firmware for one optical KD87A revision.** Bare-metal C for the Nuvoton M252SD2AE, two small Win32 tools, and a test bench that runs the linked ARM image. No resident Windows service. Not an official Dark Project product.
+
+[По-русски](README.ru.md) · [Wiki](docs/wiki/Home.md) · [Build & tests](docs/Build.md) · [Release notes](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+
+> **1.0.0-rc.2 · core `BC835225` · pre-release.** Tested offline only. Target hardware is the **KD87A White, GK8110P RGB REV1.1, M252SD2AE** with its original bootloader. Check the PCB marking yourself. Other revisions and mechanical models are unverified. Full updates reset settings. A failed write may require SWD recovery.
+
+| Layer | What it does |
+|---|---|
+| Matrix | 17 columns × 7 inputs, selectable 1/2 kHz target, phase adjustment against USB frames, fault-triggered downshift |
+| Input | Independent press/release filtering, optional two-scan WASD, Fn, Win Lock, configurable opposing-key handling, NKRO |
+| USB | Full Speed HID, **1 ms** host polling interval; boot keyboard and normal report protocol |
+| Board | Static RGB, brightness and lock indicators; one persistent profile on two alternating flash pages |
+| Control | Requested vs active scan rate, measured throughput, first fault and latency from a sampled press to a USB IN acknowledgement |
+| Flash | Device- and image-checked upgrade, offline rehearsal, packet receipt and final core check |
+
+### Windows x64
+
+Extract the **Win64** release archive into a new directory. Keep `DarkCore-Flash.exe`, `DarkCore-Control.exe` and `DarkCore-KD87A.bin` together. Both apps follow the Windows display language (Russian, otherwise English) and share a manual language choice.
+
+| Installed firmware | Destination | Required for Flash |
+|---|---|---|
+| DarkCore 1.0 service protocol | DarkCore 1.0 | Connect with Esc held. Check the detected version, chip and core. |
+| Factory DP V1.04.01 | DarkCore 1.0 | Connect normally. A local OpenOCD session must read the **same board** via SWD. USB alone cannot confirm its MCU. |
+| DarkCore 1.0 service protocol | DP V1.04.01 | Connect with Esc held and supply the exact original `DP.bin` separately. |
+
+Earlier experimental services, including RC1, use a different protocol. Flash will refuse them. **Offline test** simulates a transfer. **1. Check** reads the connected board twice. Keep power connected until Flash reports the final result. Only reconnect without Esc after confirmed success. Control checks the firmware version and core against its own build before applying settings.
+
+Read the [installation and recovery guide](docs/wiki/Upgrade.md) before any write. [Validation](docs/wiki/Validation.md) lists the remaining hardware checks. The loader is not emulated. Block echoes do not provide full flash readback. Releases are unsigned.
+
+### Source map
+
+- [firmware](firmware): startup, timer IRQ, input engine, USB device and service, settings and light drivers.
+- [windows](windows): Flash and Control; no kernel driver or framework runtime.
+- [tests](tests): scripted USB, GPIO, timer and flash events using Unicorn. Win64 test programs live beside their implementations.
+- [tools](tools): freestanding build, image layout checks, cross-compile and packaging. [Release checklist](docs/Release.md).
+
+Licensed under **GPL-3.0-only**. Keep the corresponding source available with release binaries. Names and trademarks belong to their owners. No vendor code, data dumps or bootloader are required to compile.

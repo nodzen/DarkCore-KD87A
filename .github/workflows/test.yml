@@ -1,0 +1,20 @@
+name: Offline firmware and Windows checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r requirements.txt
+      - run: clang --version && sh tools/build.sh
+      - run: python3 tests/run.py
+      - name: Compile Win64 test harnesses (execution under Wine is a release gate)
+        run: sh tools/test-windows.sh compile

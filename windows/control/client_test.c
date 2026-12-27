@@ -1,0 +1,253 @@
+#define TEST_CLIENT
+#include "client.c"
+#include <assert.h>
+static Settings state = {.up = 2, .down = 2};
+static unsigned saves, fault, ram;
+static int reading;
+static unsigned applies, info_calls;
+static unsigned stats_calls;
+static int transfer(int read, uint8_t *f) {
+  assert(test_open);
+  uint8_t *p = f + 1;
+  if (!read) {
+    assert(!f[0] && dn_crc(p) == p[31]);
+    return 1;
+  }
+  if (p[3] == DN_SAVE) {
+    assert(!ram);
+    ++saves;
+    if (fault == 7)
+      return 0;
+    if (fault == 8)
+      p[5] = 1;
+  }
+  if (p[3] == DN_APPLY) {
+    ++applies;
+    memcpy(&state, p + 6, sizeof state);
+  }
+  memset(p + 6, 0, 21);
+  if (p[3] == DN_INFO) {
+    ++info_calls;
+    uint32_t core = CORE_ID ^ (fault == 10);
+    uint32_t chip = TARGET_PDID ^ (fault == 11);
+    memcpy(p + 6, target_version_bytes, 4);
+    if (fault == 12)
+      p[9] ^= 1;
+    if (fault == 13)
+      p[18] = 1;
+    memcpy(p + 10, &core, 4);
+    memcpy(p + 14, &chip, 4);
+  } else {
+    memcpy(p + 6, &state, sizeof state);
+    memcpy(p + 6 + sizeof state, &saves, 4);
+  }
+  p[3] |= 128;
+  p[27] = 'D';
+  p[28] = 'C';
+  if (p[3] == (DN_STATS | 128)) {
+    p[6] = RECOVERY_TAG;
+    p[7] = 3;
+    p[8] = 1;
+    uint32_t waits = 0x12345;
+    memcpy(p + 9, &waits, sizeof waits);
+    static uint32_t frames = UINT32_MAX - 400;
+    ++stats_calls;
+    const int limited = fault == 9 && stats_calls > 1;
+    if (fault != 5)
+      frames += state.rate == 1 || limited ? 240 : 480;
+    memcpy(p + 13, &frames, 4);
+    p[21] = state.rate == 1 || limited ? 3 : 7;
+  }
+  if (p[3] == (DN_HEALTH | 128)) {
+    Health h = {0xabcde012, 16, 2, 7, 4};
+    memcpy(p + 6, &h, sizeof h);
+  }
+  if (p[3] == (DN_TIMING | 128)) {
+    Timing t = {1, 2, 3, 4, 12, 72};
+    memcpy(p + 6, &t, sizeof t);
+  }
+  if (p[3] == (DN_FIRST | 128)) {
+    Incident i = {.serial = 42, .period = 706, .column = 16, .reason = 2};
+    memcpy(p + 6, &i, sizeof i);
+    p[26] = 8;
+  }
+  if (p[3] == (DN_LATENCY | 128) || p[3] == (DN_STOP | 128)) {
+    Latency reply =
+        p[3] == (DN_STOP | 128) ? (Latency){0} : (Latency){2, 72000, 120000, 56000, 3};
+    if (p[3] == (DN_LATENCY | 128)) {
+      p[26] = METER_ARMED;
+      if (!reading)
+        reply = (Latency){0};
+      if (reading == 2)
+        reply = (Latency){3, 96000, 216000, 56000, 3};
+    }
+    memcpy(p + 6, &reply, sizeof reply);
+  }
+  p[29] = !ram;
+  if (fault == 1)
+    p[4]++;
+  if (fault == 2)
+    p[28] = '2';
+  if (fault == 3)
+    f[0] = 1;
+  p[30] = fault == 5 ? 128 : (fault == 6 ? seq & 127 : seq | 128);
+  p[31] = dn_crc(p) ^ (fault == 4);
+  return 1;
+}
+int main(void) {
+  state.rate = 2;
+  assert(create(GetModuleHandleW(NULL)) && connected);
+  assert(nominal_rate == 2000 && hz > 500 && hz <= HZ_LIMIT);
+  puts("PASS Win64 measured scan rate, frame counter wrap and telemetry");
+  for (int n = 0; n < 20; n++) {
+    HWND button = GetDlgItem(win, 100 + n);
+    assert(button && IsWindowEnabled(button));
+    SendMessageW(button, BM_CLICK, 0, 0);
+    assert(choice[n / 4] == n % 4 && !saves);
+  }
+  SendMessageW(GetDlgItem(win, 109), BM_CLICK, 0, 0);
+  assert(choice[2] == 1);
+  assert(locked && !level);
+  assert(nominal_rate == 2000 && hz > 1500);
+  for (int n = 0; n < 9; n++) {
+    SendMessageW(GetDlgItem(win, 200 + n), BM_CLICK, 0, 0);
+    assert(picked == swatch[n] && level == 50 && !saves);
+  }
+  for (int i = 0; i < 5; i++) {
+    SendMessageW(GetDlgItem(win, 210 + i), BM_CLICK, 0, 0);
+    assert(level == 25 * i && !saves);
+  }
+  picked = RGB(13, 27, 192);
+  level = 75;
+  wchar_t report[1024];
+  assert(IsWindowEnabled(GetDlgItem(win, 9)) && read_monitor());
+  describe(report, 1024);
+  assert(wcsstr(report, L"Компенсации выдержки: 74565") && wcsstr(report, L"Сбросы USB: 3") &&
+         wcsstr(report, L"Автоподключения: 1"));
+  puts("PASS Control read-only DN_STATS: compensated slots, USB resets and reattachments");
+  assert(wcsstr(report, L"ABCDE012") && wcsstr(report, L"0,50 мкс") &&
+         wcsstr(report, L"колонка 17") && wcsstr(report, L"поздний выбор"));
+  assert(!saves && picked == RGB(13, 27, 192) && level == 75 && choice[2] == 1);
+  puts("PASS Control read-only diagnostics, min margins, first fault, last slowdown; no "
+       "setting changes");
+  assert(language_for(0, 0x409) && !language_for(0, 0x419));
+  assert(language_for(2, 0x419) && !language_for(1, 0x409));
+  unsigned old_calls = info_calls;
+  for (int lang = 2; lang; --lang) {
+    SendMessageW(language_picker, CB_SETCURSEL, lang, 0);
+    SendMessageW(win, WM_COMMAND, MAKEWPARAM(LANGUAGE_ID, CBN_SELCHANGE),
+                 (LPARAM)language_picker);
+    wchar_t caption[100];
+    assert(english == (lang == 2) && GetWindowTextW(GetDlgItem(win, 3), caption, 100));
+    assert(!wcscmp(caption, english ? L"Read" : L"Прочитать"));
+    assert(choice[2] == 1 && level == 75 && picked == RGB(13, 27, 192) && !applies && !saves &&
+           info_calls == old_calls);
+  }
+  puts("PASS auto/manual RU/EN; language changes preserve the pending profile without HID "
+       "writes");
+  action(1);
+  assert(state.socd[0] == 1 && !saves);
+  assert(state.socd[1] == 3 && state.socd[2] == 3 && state.down == 6 && state.up == 6);
+  const int controls[] = {120, 121, 130, 132};
+  for (unsigned i = 0; i < 4; ++i)
+    SendMessageW(GetDlgItem(win, controls[i]), BM_CLICK, 0, 0);
+  assert(quick && choice[0] == 4 && choice[1] == 4 && rate_choice == 1 && !saves);
+  action(1);
+  assert(state.down == 1 && state.up == 1 && state.rate == 1 && state.quick_wasd &&
+         nominal_rate == 1000 && !saves);
+  action(3);
+  assert(choice[0] == 4 && choice[1] == 4 && quick && rate_choice == 1);
+  wchar_t shown[64];
+  assert(meter_field && GetWindowTextW(meter_field, shown, 64) && !wcscmp(shown, L"— мс"));
+  SendMessageW(GetDlgItem(win, 140), BM_CLICK, 0, 0);
+  assert(live && !latency.count && wcsstr(meter_prompt(), L"A"));
+  reading = 1;
+  SendMessageW(win, WM_TIMER, 91, 0);
+  assert(GetWindowTextW(meter_field, shown, 64) && !wcscmp(shown, L"1,500 мс"));
+  reading = 2;
+  assert(live && latency.count == 2 && latency.last == 72000 && !saves);
+  wchar_t val[32];
+  timing_text(val, latency.last);
+  assert(!wcscmp(val, L"1,500 мс"));
+  SendMessageW(GetDlgItem(win, 140), BM_CLICK, 0, 0);
+  assert(GetWindowTextW(meter_field, shown, 64) && !wcscmp(shown, L"2,000 мс"));
+  assert(latency.count == 3 && !live);
+  SendMessageW(GetDlgItem(win, 140), BM_CLICK, 0, 0);
+  puts("PASS persistent timing field: empty, armed, 1.500 ms poll, 2.000 ms at Stop");
+  SendMessageW(GetDlgItem(win, 131), BM_CLICK, 0, 0);
+  assert(rate_choice == 2 && state.rate == 1);
+  SendMessageW(win, WM_TIMER, 91, 0);
+  assert(rate_choice == 2 && live && !saves);
+  puts("PASS Control independent 1 ms filters, 1/2 kHz, WASD, live timing, pending editor "
+       "unchanged");
+  action(2);
+  assert(!live && state.rate == 2 && state.quick_wasd && state.down == 1 && state.up == 1);
+  assert(connected && saves == 1 && generation == 1 && hz > 1500 && hz <= HZ_LIMIT);
+  assert(test_open && read_monitor() && test_open);
+  stats_calls = 0;
+  fault = 9;
+  action(1);
+  assert(connected && stats_calls == 3 && nominal_rate == 1000 && state.rate == 2 && hz > 750 &&
+         hz < 1200 && saves == 1);
+  wchar_t warning[180];
+  assert(GetWindowTextW(status, warning, 180) && wcsstr(warning, L"2000") &&
+         wcsstr(warning, L"1000"));
+  puts("PASS rebase measured rate after 2->1 kHz fallback during apply; requested rate "
+       "unchanged");
+  fault = 4;
+  assert(!read_monitor() && !connected && !test_open);
+  assert(!IsWindowEnabled(GetDlgItem(win, 2)) && saves == 1);
+  fault = 5;
+  action(3);
+  assert(!connected && read_monitor() && !test_open && saves == 1);
+  assert(!IsWindowEnabled(GetDlgItem(win, 2)));
+  fault = 0;
+  puts("PASS Control diagnostics -> APPLY -> SAVE on same HID handle; CRC error and stopped "
+       "scanner allow read-only diagnostics, no writes");
+  action(3);
+  assert(connected && state.light == LIGHT_STATIC && locked && picked == RGB(13, 27, 192) &&
+         level == 75 && saves == 1);
+  palette_select(210);
+  action(1);
+  assert(connected && state.light == LIGHT_OFF && !level && saves == 1);
+  puts("PASS Native palette, custom RGB 13/27/192, brightness, SAVE, stats preserve profile, "
+       "off, phase lock");
+  for (fault = 7; fault <= 8; ++fault) {
+    unsigned before = saves;
+    action(2);
+    wchar_t text[180];
+    GetWindowTextW(status, text, 180);
+    assert(!connected && saves == before + 1);
+    assert(wcsstr(text, fault == 7 ? L"нет ответа" : L"Flash"));
+    action(3);
+    assert(connected && saves == before + 1);
+  }
+  fault = 0;
+  unsigned old_applies = applies;
+  for (fault = 10; fault <= 13; fault++) {
+    action(2);
+    assert(!connected && !test_open && !recognized && applies == old_applies && saves == 3);
+    action(3);
+    assert(!connected && !test_open && !recognized && !IsWindowEnabled(GetDlgItem(win, 2)));
+    unsigned saved_fault = fault;
+    fault = 0;
+    action(3);
+    assert(connected && recognized && wcsstr(detected, DC_TITLE));
+    fault = saved_fault;
+  }
+  puts("PASS Control refuses mismatched build, chip, version and malformed info before "
+       "APPLY/SAVE");
+  fault = 0;
+  ram = 1;
+  action(3);
+  assert(connected && !IsWindowEnabled(GetDlgItem(win, 2)));
+  action(2);
+  assert(saves == 3);
+  for (fault = 1; fault <= 6; fault++) {
+    action(3);
+    assert(!connected && !IsWindowEnabled(GetDlgItem(win, 1)));
+  }
+  puts("PASS Win64 Control (mock HID): apply, save, RAM probe, reject seq, "
+       "signature, report ID, CRC, stalled or uncalibrated scanner, lost SAVE "
+       "and FMC errors without retry");
+}
