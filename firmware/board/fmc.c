@@ -35,7 +35,7 @@ int program_page(volatile Page *page, const uint32_t *words) {
   }
   FMC(0) = saved | 64;
   SYS(0x100) = 0;
-  scan_resume_save();
+  scan_finish_save();
   __asm volatile("cpsie i" ::: "memory");
   return ok;
 }

@@ -1,3 +1,13 @@
+# 1.0.2 · EB73F4C9
+
+Firmware only. Control and Flash remain at 1.0.1.
+
+- Arm keyboard reports before periodic RGB rendering. Skip redundant PWM writes for adjacent columns and pause animation while USB is suspended.
+- Preserve Snap Tap key order when applying filter or mode changes. A planned flash pause no longer triggers a false watchdog release.
+- Cancel temporary lighting and incomplete effect uploads on USB reset, suspend or reconfiguration. Ignore stale vendor completions on wake and reconfiguration.
+
+**Software-tested only. Flash at your own risk.** Export effects first: the update resets settings and slots. [Установка](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.ru.md) · [Install](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.md)
+
 # 1.0.1 · ADDBAFF5
 
 - Empty slots now clear the editor and show how to start. Save directly to the selected slot.

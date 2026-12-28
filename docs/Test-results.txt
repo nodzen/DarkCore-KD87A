@@ -1,13 +1,18 @@
 PASS 272 RU/EN message pairs and format arguments
-1.0.1 single APROM, 1 vector table at 0, 27328 bytes code+rodata, id ADDBAFF5, SHA256 882476b4fb894867e16b75f546b71f0c5526763caba8e2d0fa054ab55716f679
+1.0.2 single APROM, 1 vector table at 0, 28652 bytes code+rodata, id EB73F4C9, SHA256 1bd479ea3e9fb7ce52b1c163063ae7cd3ab351620eb16b885032333c75c6d3b9
 PASS version, PDID and core match in service and runtime; rejects extra profile data
 PASS 1.0 service Dark Project KD87A UTF-16LE (normal + service), service descriptors, version, identity, 17 interrupted writes, immutable ID, Esc both polarities, normal-mode isolation, corrupt payload
 PASS 1.0 service 512 malformed handoffs, bus reset disarms, FMC fail stops, expected single FE00 erase and CHIPRST request (no LDROM emulation)
 PASS profile: 226 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback
+PASS planned flash stall does not trip the scan watchdog or re-press a held key
 PASS 3 RGB slots, UTF-16, staged CRC, active erase guard, autonomous loop, Fn+0..3, 1 kHz stream, timeout, no stream writes
 PASS 2 kHz fixed RGB compares, whole-frame brightness 25/50/75/100%
 PASS 1 kHz RGB frame swap at scan boundary, peak setup 774 of 1240 ticks
-PASS 17-column wave, RAM preview, stop, cold boot, 1 kHz worst IRQ 2190 of 2800 cycles
+PASS 17-column wave, RAM preview, stop, cold boot, 1 kHz worst IRQ 2205 of 2800 cycles
+PASS two-band RGB: 72 instead of 408 PWM compare writes per scan, black columns idle
+PASS USB reconfiguration, reset and suspend drop screen colour and unfinished uploads
+PASS 24-step comet: keyboard IN armed before RGB rendering (<2000 emulated instructions)
+PASS SOCD A/D, W/S, Q/E: held order survives filter and mode edits, ties neutral
 PASS both matrix polarities: calibration retry, full FIFO, watchdog releases keys and media once, fresh debounce after restart
 PASS 1 kHz: 1/1 1/2 2/1 0/1 1/0 6/4 ms; WASD incl chatter and adjacent Q, saved startup, 16 changes, sticky safety
 PASS 1 kHz: 72000 cycles = 1.500 ms injected over wrap, no chords/NAK/expired sample, STOP; no writes
@@ -15,6 +20,7 @@ PASS 32 wake cycles at 1 kHz: RESUME, consecutive SOF incl wrap, EP0 SETUP, host
 PASS 2 kHz: 1/1 1/2 2/1 0/1 1/0 6/4 ms; WASD incl chatter and adjacent Q, saved startup, 16 changes, sticky safety
 PASS 2 kHz: 72000 cycles = 1.500 ms injected over wrap, no chords/NAK/expired sample, STOP; no writes
 PASS 32 wake cycles at 2 kHz: RESUME, consecutive SOF incl wrap, EP0 SETUP, host reset; HID, RGB, Control, no Flash
+PASS stale vendor OUT ignored at simultaneous USB resume or configuration, no flash
 PASS ATTR/BUSIF race, BIOS boot -> Windows NKRO, stalled EP0 one bounded D+ retry, no detach in configured suspend, normal enumeration or service, zero writes
 PASS 20 profile paths: both RGB/2k orders, levels 0..100, apply/save + restart; model2 +8 MMIO +4 IRQ, P706->694. Peak setup 493 of 534 ticks
 PASS forced P694 start80 setup544: 3 late column-0 faults, active 1k latched, saved request 2k

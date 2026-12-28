@@ -40,7 +40,10 @@ void select_slot(unsigned mode) {
     current.brightness = 50;
   effects_select(&current, saved.slots);
 }
-void cancel_upload(void) { writing = 0; }
+void control_disconnect(void) {
+  writing = 0;
+  effects_cancel_preview();
+}
 // Slot writes commit only that slot, never an unsaved input profile.
 static unsigned save_profile(void) {
   uint32_t written = persist(pages, &saved);

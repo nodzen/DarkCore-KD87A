@@ -89,6 +89,7 @@ static inline void effect_strip(const Effect *e, unsigned time, uint8_t rgb[NCOL
     }
   }
 }
+void effects_cancel_preview(void);
 int effects_preview(const Effect *e);
 void effects_select(const Settings *s, const Effect *slots);
 int effects_rgb(const uint8_t *input);

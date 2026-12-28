@@ -75,8 +75,38 @@ def pullup(cpu, access, a, n, v, writes):
     writes.append(bool(v & 256))
 
 
+def stale_out(Board):
+    from struct import pack
+
+    from board import buf, crc, dn, ep
+
+    for resume in (True, False):
+        b = bios(Board)
+        if resume:
+            b.bus(2)
+        # A cancelled SAVE still in endpoint SRAM must not be processed when
+        # its completion arrives together with a new configuration or wake.
+        request = bytearray(dn + bytes([3, 42])).ljust(32, b"\0")
+        request[31] = crc(request)
+        b.u.mem_write(buf + b.get(ep + 5 * 16), bytes(request))
+        if resume:
+            b.put(U + 16, 0x7D4)
+            b.poll(1 | (1 << 21))
+            b.put(U + 16, 0x7D0)
+        else:
+            b.u.mem_write(buf, pack("<BBHHH", 0, 9, 1, 0, 0))
+            b.poll(0x80000002 | (1 << 21))
+            assert not b.packet(0)
+        assert not b.ops and 4 not in b.ready and 5 in b.ready
+        b.cmd(1)
+    print(
+        "PASS stale vendor OUT ignored at simultaneous USB resume or configuration, no flash"
+    )
+
+
 def run(Board):
     race(Board)
+    stale_out(Board)
     for tries in (1, 3):
         b = bios(Board)
         writes = []

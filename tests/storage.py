@@ -38,3 +38,29 @@ def validate(Board):
     print(
         "PASS profile: 226 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback"
     )
+
+
+def save_watchdog(Board):
+    from gaming import new
+    from unicorn import UC_HOOK_MEM_WRITE
+    from verify import readings
+
+    b, _ = new(Board, 2, 0, 0)
+    b.frame([(1, 3)])
+    assert b.packet(2)[1] == 16
+
+    def stall(cpu, access, address, size, value, data):
+        if len(b.ops) == 1:
+            b.cycle = (b.cycle - 48000 * 20) & 0xFFFFFF
+
+    # Model an intentional 20 ms erase pause with TMR2 stopped.
+    b.u.hook_add(UC_HOOK_MEM_WRITE, stall, begin=0x4000C010, end=0x4000C010)
+    b.cmd(3)
+    assert len(b.ops) == 113
+    b.frame([(1, 3)])
+    assert 2 not in b.ready and readings(b)[0][4] == 0
+    b.frame()
+    assert b.packet(2) == bytes(21)
+    print(
+        "PASS planned flash stall does not trip the scan watchdog or re-press a held key"
+    )

@@ -50,7 +50,7 @@ void scan_pause_save(void) {
   ++serial; // break debounce continuity, not a deadline violation
   barrier();
 }
-void scan_resume_save(void) {
+static void scan_restart(void) {
   // PERIOSEL is clear while stopped. Reprogram CMP and discard the
   // latched timer and NVIC requests before starting from column zero.
   TIMER(4) = period;
@@ -58,6 +58,12 @@ void scan_resume_save(void) {
   REG(0xe000e284) = 4;
   barrier();
   TIMER(0) = SCAN_TIMER;
+}
+// Only a deliberate FMC pause gets a fresh watchdog deadline. In particular,
+// repeated IRQ faults must not postpone releasing keys after a real stall.
+void scan_finish_save(void) {
+  last_valid = TICK;
+  scan_restart();
 }
 void light_slower(unsigned ticks);
 void light_boundary(void);
@@ -77,7 +83,7 @@ void board_request_rate(uint8_t rate) {
     period = requested_period();
     light_slower(period);
     timing.min_settle = timing.min_late = 0xffff;
-    scan_resume_save();
+    scan_restart();
   }
   __asm volatile("cpsie i" ::: "memory");
 }
@@ -126,7 +132,7 @@ static __attribute__((noinline)) void fault(unsigned why, unsigned start, unsign
     }
     faults = 0;
   }
-  scan_resume_save();
+  scan_restart();
 }
 volatile uint32_t compensated;
 // Bound even a halted TMR2. The caller enters only for a positive deficit.
@@ -268,7 +274,7 @@ static void scan_watchdog(void) {
   scan_pause_save();
   consumed = published;
   expired = 1;
-  scan_resume_save();
+  scan_restart();
   __asm volatile("cpsie i" ::: "memory");
   meter_clear();
   ++releases;

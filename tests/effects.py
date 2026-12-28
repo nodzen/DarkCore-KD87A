@@ -213,3 +213,116 @@ def spatial(Board):
         peak,
         "of 2800 cycles",
     )
+
+
+def usb_lifetime(Board):
+    for event in ("configuration", "reset", "suspend"):
+        b, s = new(Board, 1)
+        s[6:11] = bytes([1, 255, 0, 0, 100])
+        b.cmd(2, s)
+        b.cmd(14, bytes([1, 0, 0, 255]))
+        b.frame()
+        b.frame()
+        assert b.get(0x40058060) == 96
+        program = pattern(1)
+        for i in range(7):
+            b.cmd(12, bytes([1, i]) + program[i * 20 : i * 20 + 20])
+        if event == "suspend":
+            b.bus(2)
+            b.bus(4)
+        else:
+            if event == "reset":
+                b.bus(1)
+                b.setup(0, 5, 9)
+            b.setup(0, 9, 1)
+        b.frame()
+        b.frame()
+        assert b.get(0x40058060) == 0 and b.get(0x40059050) == 96, event
+        b.cmd(13, pack("<BI", 1, crc32(program)), error=1)
+        assert not b.ops and not any(read(b, 1)) and b.cmd(1) == s
+    print(
+        "PASS USB reconfiguration, reset and suspend drop screen colour and unfinished uploads"
+    )
+
+
+def input_priority(Board):
+    from board import ep
+    from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
+
+    # Long last step previously forced almost 24 comparisons per column before HID.
+    b, s = new(Board, 1, 0, 0)
+    program = (
+        pattern(1)[:18]
+        + bytes([24, 4 << 5])
+        + b"".join(
+            bytes([255, i * 10, 255 - i * 10, 1 if i != 23 else 240, 2])
+            for i in range(24)
+        )
+    )
+    write(b, 1, program)
+    s[6], s[10] = 2, 100
+    b.cmd(2, s)
+    for _ in range(19):
+        b.frame()
+    b.frame([(1, 3)], drain=False)
+    count = 0
+    sent = []
+
+    def step(cpu, addr, size, data):
+        nonlocal count
+        count += 1
+
+    def arm(cpu, access, addr, size, value, data):
+        sent.append(count)
+
+    u = b.u
+    code = u.hook_add(UC_HOOK_CODE, step)
+    addr = ep + 2 * 16 + 4
+    out = u.hook_add(UC_HOOK_MEM_WRITE, arm, begin=addr, end=addr)
+    u.ctl_flush_tb()
+    b.poll()
+    u.hook_del(code)
+    u.hook_del(out)
+    assert len(sent) == 1 and sent[0] < 2000 and count - sent[0] > 500, (sent, count)
+    assert b.packet(2)[1] == 16
+    print(
+        "PASS 24-step comet: keyboard IN armed before RGB rendering (<2000 emulated instructions)"
+    )
+
+
+def stripes(Board):
+    from unicorn import UC_HOOK_MEM_WRITE
+
+    b, s = new(Board, 1)
+    # Two sharp bands: red/black. The first colour spans the cycle boundary.
+    program = bytearray(pattern(1))
+    program[19] = 2 << 5
+    program[23] = program[28] = 17
+    program[27] = 0
+    write(b, 1, program)
+    s[6], s[10] = 2, 100
+    b.cmd(2, s)
+    b.frame()
+    b.frame()
+    writes = []
+
+    def record(cpu, access, addr, size, value, data):
+        if 0x50 <= addr % 4096 <= 0x64:
+            writes.append(addr)
+
+    b.u.hook_add(UC_HOOK_MEM_WRITE, record, begin=0x40058000, end=0x4005BFFF)
+    for _ in range(2):
+        writes.clear()
+        b.call(b.sy["light_sof"])
+        b.call(b.sy["light_sof"])
+        for col in range(17):
+            red = col == 0 or col >= 9
+            assert b.get(0x40059050) == (96 if red else 0)
+            assert b.get(b.sy["lamp"] + 8) == (576 if red else 0)
+            b.pending = 1
+            b.call(b.irq)
+        b.poll()
+        assert len(writes) == 3 * 24, len(writes)
+    print(
+        "PASS two-band RGB: 72 instead of 408 PWM compare writes per scan, black columns idle"
+    )

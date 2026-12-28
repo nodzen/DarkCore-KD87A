@@ -1,6 +1,6 @@
 # Build and test
 
-1.0.1 was built on macOS arm64 with Apple Clang 21.0.0 (clang-2100.4.1.1), CPython 3.12.16 and the packages in [requirements.txt](../requirements.txt). Zig 0.13.0 supplies LLD and the Win64 cross-compiler. The Windows tests need Wine or CrossOver with a desktop. No keyboard or factory image is required.
+1.0.2 was built on macOS arm64 with Apple Clang 21.0.0 (clang-2100.4.1.1), CPython 3.12.16 and the packages in [requirements.txt](../requirements.txt). Zig 0.13.0 supplies LLD and the Win64 cross-compiler. The Windows tests need Wine or CrossOver with a desktop. No keyboard or factory image is required.
 
 Run from the repository root with Python assertions enabled.
 

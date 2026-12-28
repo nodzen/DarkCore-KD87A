@@ -33,7 +33,7 @@ static void init_slot(unsigned ep) {
   CFG(ep) = mode[ep];
 }
 static void reset_bus(void) {
-  cancel_upload();
+  control_disconnect();
   service_clear();
   usb = (Usb){0};
   hid_bus(&keyboard.hid, BUS_RESET);
@@ -141,6 +141,7 @@ static void dispatch(unsigned bytes) {
     return;
   }
   if (!req[0] && req[1] == 9) {
+    control_disconnect();
     meter_clear();
     for (unsigned i = 2; i < 6; i++)
       init_slot(i);
@@ -313,7 +314,7 @@ void usb_poll(void) {
     } else if (a & 2) {
       wake_fn = ~0u;
       service_clear();
-      cancel_upload();
+      control_disconnect();
       hid_bus(h, SUSPEND);
       for (unsigned i = 2; i < 6; i++)
         cancel(i);
@@ -321,6 +322,8 @@ void usb_poll(void) {
       if (!(flags & SETUPIF))
         return;
     } else if (a & 4) {
+      if (h->suspended)
+        flags &= SETUPIF;
       hid_bus(h, RESUME);
       if (h->configured && !(halted & BIT(5)))
         LEN(5) = VENDOR_LEN;
@@ -343,8 +346,13 @@ void usb_poll(void) {
       if (valid && !i && meter_lease && observed < 0x1000000u)
         meter_ack(token[0], observed);
     }
-  if (flags & (SETUPIF | EVENT(0) | EVENT(1)))
+  if (flags & (SETUPIF | EVENT(0) | EVENT(1))) {
     control(flags);
+    // SET_CONFIGURATION reinitialises both vendor endpoints. An OUT flag
+    // sampled before that setup belongs to the cancelled configuration.
+    if ((flags & SETUPIF) && !req[0] && req[1] == 9 && stage == STATUS_IN)
+      flags &= ~(EVENT(4) | EVENT(5));
+  }
   if (!service_mode && (flags & SETUPIF) && !h->configured) {
     light_stop();
     phase_reset();

@@ -280,3 +280,45 @@ def validate(Board):
         profile(Board, rate)
         measured(Board, rate)
         wake_loop(Board, rate)
+
+
+def socd_profile(Board):
+    # Keep physical ordering independent of the current filter / SOCD policy.
+    for pair, (left, right, a, d) in enumerate(
+        [((1, 3), (3, 3), 4, 7), ((2, 2), (2, 3), 26, 22), ((1, 2), (3, 2), 20, 8)]
+    ):
+        b, s = new(Board, 2, 0, 0)
+
+        def expect(*keys, b=b):
+            want = bytearray(21)
+            for k in keys:
+                want[1 + k // 8] |= 1 << (k % 8)
+            assert b.packet(2) == want
+
+        s[3 + pair] = 1
+        b.cmd(2, s)
+        b.frame([left])
+        expect(a)
+        b.frame([left, right])
+        expect(d)
+        # Adjust debounce with both switches down. No spurious release.
+        s[1] = 2
+        b.cmd(2, s)
+        b.frame([left, right])
+        assert 2 not in b.ready
+        for mode, keys in ((2, [a]), (3, []), (0, [a, d]), (1, [d])):
+            s[3 + pair] = mode
+            b.cmd(2, s)
+            b.frame([left, right])
+            expect(*keys)
+        b.frame([left])
+        expect(a)
+        b.frame()
+        expect()
+        s[1] = 0
+        b.cmd(2, s)
+        b.frame([left, right])  # same frame: no winner
+        assert 2 not in b.ready and not b.ops
+    print(
+        "PASS SOCD A/D, W/S, Q/E: held order survives filter and mode edits, ties neutral"
+    )

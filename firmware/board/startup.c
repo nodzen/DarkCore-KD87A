@@ -86,9 +86,9 @@ uint8_t scan_status(void) {
   // Updated only in the foreground after it consumes a complete frame.
   return (calibrated ? 128u : 0u) | (consumed & 127u);
 }
-static void drain(void) {
+static int drain(void) {
   if (consumed == published)
-    return;
+    return 0;
   barrier();
   Samples *s = &fifo[consumed & 3];
   now = s->tick[NCOLS - 1];
@@ -102,7 +102,6 @@ static void drain(void) {
       select_slot(keyboard.slot_request);
       keyboard.slot_request = 0;
     }
-    effects_tick();
   } else {
     unsigned ones = 0;
     for (unsigned i = 0; i < NCOLS; i++)
@@ -116,12 +115,16 @@ static void drain(void) {
   }
   barrier();
   ++consumed;
+  return calibrated;
 }
 __attribute__((noinline)) void poll_once(void) {
   scan_watchdog();
-  drain();
+  int frame = drain();
+  // Retire ACKs and arm the key report before rendering the next RGB frame.
   usb_poll();
   light_update_locks();
+  if (frame && keyboard.hid.configured && !keyboard.hid.suspended)
+    effects_tick();
 }
 void reset(void) {
   __asm volatile("cpsid i");

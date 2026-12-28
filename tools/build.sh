@@ -11,7 +11,7 @@ export LC_ALL=C
 # Keep link order explicit: register layout and instruction cost are tested on the linked binary.
 for f in service/service rgb/solid rgb/effects rgb/light input/meter board/startup board/usbd board/control board/fmc device/storage device/usb keyboard debounce hid; do
   opt=-Oz
-  case "$f" in board/startup|board/usbd|rgb/light|keyboard|debounce|hid) opt=-O2;; esac
+  case "$f" in board/startup|board/usbd|rgb/effects|rgb/light|keyboard|debounce|hid) opt=-O2;; esac
   o="$obj/${f##*/}.o"
   clang -target arm-none-eabi -mcpu=cortex-m23 -mthumb -ffreestanding -std=c11 -Ibuild "$opt" \
     -ffunction-sections -fdata-sections -Wall -Wextra -Werror -c "firmware/$f.c" -o "$o"

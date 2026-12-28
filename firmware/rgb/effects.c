@@ -40,6 +40,10 @@ void effects_select(const Settings *s, const Effect *slots) {
   playing = s->light > LIGHT_STATIC ? &slots[s->light - 2] : 0;
   resume_light();
 }
+void effects_cancel_preview(void) {
+  if (lease)
+    resume_light();
+}
 int effects_preview(const Effect *e) {
   if (!e->count || !e->motion || base.rate != SCAN_1K || (phase_flags() & 5) != 1)
     return 0;
@@ -53,7 +57,7 @@ int effects_preview(const Effect *e) {
 }
 int effects_rgb(const uint8_t *input) {
   if (!input[0]) {
-    resume_light();
+    effects_cancel_preview();
     return 1;
   }
   if (input[0] == 2 && previewing) {

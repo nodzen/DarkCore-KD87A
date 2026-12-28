@@ -37,7 +37,7 @@ static uint8_t masks[4];
 // The producer can cancel a queued frame but never edits the latched one.
 // Only the scanner may latch a frame, at the 16 -> 0 boundary.
 typedef struct {
-  uint8_t rgb[3], mask;
+  uint8_t rgb[3], mask, repeat;
 } Column;
 static Column strips[2][NCOLS];
 static volatile uint8_t front, queued;
@@ -114,6 +114,10 @@ void light_strip(const uint8_t rgb[][3], unsigned brightness) {
         mask |= 1u << j;
     }
     p->mask = mask;
+    // Compare the quantised levels. Column zero always reinstalls the plan,
+    // including after a buffer swap, scan restart or rate change.
+    p->repeat = x && p->rgb[0] == p[-1].rgb[0] && p->rgb[1] == p[-1].rgb[1] &&
+                p->rgb[2] == p[-1].rgb[2];
   }
   barrier();
   queued = back + 1;
@@ -197,7 +201,7 @@ void light_boundary(void) {
     queued = preparing = pending = 0;
     spatial = 1;
     active_duty = 100;
-    lamp.rgb = lamp.full = 576;
+    lamp.full = 576;
     return;
   }
 
@@ -229,6 +233,10 @@ void light_column(unsigned next) {
   if (!spatial)
     return;
   const Column *p = &strips[front][next];
+  if (p->repeat)
+    return;
+  // Black columns need no RGB pulse. Lock indicators still use lamp.full.
+  lamp.rgb = p->mask ? lamp.full : 0;
   const uint8_t *mask = color_masks[p->mask];
   for (unsigned i = 0; i < 4; i++)
     lamp.mask[i] = mask[i];

@@ -14,9 +14,8 @@ int keyboard_profile(Keyboard *k, InputProfile input) {
   for (unsigned i = 0; i < PAIRS; ++i)
     if (input.mode[i] > SOCD_NEUTRAL)
       return 0;
+  // Editing the policy does not release either physical switch.
   k->input = input;
-  for (unsigned i = 0; i < PAIRS; ++i)
-    k->first[i] = 0;
   debounce_gap(&k->filter);
   k->refresh = 1;
   return 1;
@@ -26,8 +25,6 @@ int keyboard_profile(Keyboard *k, InputProfile input) {
 // suppression must not create a new key-down when the winner is released.
 static void resolve(Keyboard *k, uint8_t held[NCOLS], unsigned group, unsigned a, unsigned b) {
   unsigned mode = k->input.mode[group];
-  if (mode == SOCD_OFF)
-    return;
   uint8_t *left = &held[a / 8], *right = &held[b / 8];
   unsigned x = 1u << (a % 8), y = 1u << (b % 8);
   unsigned pair = !!(*left & x) + 2 * !!(*right & y);
@@ -35,6 +32,8 @@ static void resolve(Keyboard *k, uint8_t held[NCOLS], unsigned group, unsigned a
     k->first[group] = pair;
     return;
   }
+  if (mode == SOCD_OFF)
+    return;
   unsigned winner = k->first[group];
   if (mode == SOCD_NEUTRAL || !winner)
     winner = 0;
