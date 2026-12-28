@@ -33,3 +33,7 @@ If the write fails, keep power connected and save the error message before tryin
 - [RGB colour shifts below 100% brightness at 2000 Hz.](https://github.com/nodzen/DarkCore-KD87A/issues/2)
 
 [Wiki (RU)](docs/wiki/Home.md) · [Build and test](docs/Build.md) · [Contributing](CONTRIBUTING.md) · [GPL-3.0-only](LICENSE)
+
+---
+
+The firmware and tools are provided **“AS IS”**, without warranty of any kind. Flashing may damage your keyboard or render it unusable. **Use at your own risk.**

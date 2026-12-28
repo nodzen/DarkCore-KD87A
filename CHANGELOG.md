@@ -17,3 +17,9 @@ Connect factory DP V1.04.01 over USB **without Esc**. Flashing resets settings. 
 
 - [Control may show no latency reading.](https://github.com/nodzen/DarkCore-KD87A/issues/1)
 - [RGB colour shifts below full brightness at 2000 Hz.](https://github.com/nodzen/DarkCore-KD87A/issues/2)
+
+---
+
+The firmware and tools are provided **“AS IS”**, without warranty of any kind. Flashing may damage your keyboard or render it unusable. **Use at your own risk.**
+
+Прошивка и программы предоставляются **«как есть» (AS IS)**, без каких-либо гарантий. Установка прошивки может повредить клавиатуру или полностью вывести её из строя. **Используйте на свой страх и риск.**
