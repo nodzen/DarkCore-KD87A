@@ -34,6 +34,15 @@ void light_park(void) {
   }
 }
 static uint8_t masks[4];
+// The producer can cancel a queued frame but never edits the latched one.
+// Only the scanner may latch a frame, at the 16 -> 0 boundary.
+typedef struct {
+  uint8_t rgb[3], mask;
+} Column;
+static Column strips[2][NCOLS];
+static volatile uint8_t front, queued;
+static unsigned spatial;
+static uint8_t color_masks[8][4];
 void light_blank(void) {
   PWM(0, 0xbc) = 0; // never leave an indicator asserted between columns
   for (unsigned i = 0; i < 4; i++)
@@ -42,6 +51,12 @@ void light_blank(void) {
 void light_init(void) {
   // KD87A PB12/13, PB0/1, PA2 and input rows stay GPIO. As in the
   // factory trace, PWM0/1 and BPWM0/1 use PCLK / 6 and 256 steps.
+  for (unsigned n = 0; n < 8; n++) {
+    uint8_t data[28];
+    solid_plan((uint8_t[]){n & 1, n & 2, n & 4}, data);
+    for (unsigned i = 0; i < 4; i++)
+      color_masks[n][i] = data[7 * i + 6];
+  }
   CLK(12) |= 0xf0000;
   CLK(24) |= 0x303;
   light_blank();
@@ -86,7 +101,25 @@ void light_sof(void) {
   remaining = LAMP_TIMEOUT;
   __asm volatile("cpsie i" ::: "memory");
 }
+void light_strip(const uint8_t rgb[][3], unsigned brightness) {
+  queued = 0;
+  unsigned back = front ^ 1;
+  for (unsigned x = 0; x < NCOLS; x++) {
+    Column *p = &strips[back][x];
+    unsigned mask = 0;
+    for (unsigned j = 0; j < 3; j++) {
+      unsigned n = (rgb[x][j] * brightness * 3948u + 524288u) >> 20;
+      p->rgb[j] = n;
+      if (n)
+        mask |= 1u << j;
+    }
+    p->mask = mask;
+  }
+  barrier();
+  queued = back + 1;
+}
 void light_set(const Settings *s) {
+  queued = 0;
   uint8_t rgb[3];
   // Scale duty here; the active scan period controls the pulse window.
   unsigned level = s->light == LIGHT_STATIC ? s->brightness : 0;
@@ -123,6 +156,10 @@ void light_update_locks(void) {
 }
 static unsigned gain; // zero means unity
 void light_slower(unsigned ticks) {
+  if (ticks != 1412) {
+    queued = 0;
+    spatial = 0;
+  }
   gain = ticks == 706 ? 0 : ticks == 1412 ? 2 : 3;
   pending = 1;
 }
@@ -135,6 +172,7 @@ static inline void load_bank(unsigned i) {
 }
 void light_prepare(unsigned col) {
   if (pending) {
+    spatial = 0;
     pending = 0;
     preparing = 1;
     lamp.full = lamp.rgb = 0;
@@ -154,9 +192,19 @@ void light_prepare(unsigned col) {
 
 // Column 16 has already closed. Preserve MSKDAT lock indicators on dark scans.
 void light_boundary(void) {
+  if (queued && gain == 2) {
+    front = queued - 1;
+    queued = preparing = pending = 0;
+    spatial = 1;
+    active_duty = 100;
+    lamp.rgb = lamp.full = 576;
+    return;
+  }
+
   // Outputs are still masked. Use the 1 kHz settling interval, not
   // precharge: doing the writes before select would shorten settling.
   if (pending == 2) {
+    spatial = 0;
     for (unsigned i = 0; i < 4; i++)
       load_bank(i);
     pending = 0;
@@ -173,4 +221,23 @@ void light_boundary(void) {
     fraction -= 100;
   for (unsigned i = 0; i < 4; i++)
     lamp.mask[i] = dark ? 63 : masks[i];
+}
+
+// Program the next physical column while every PWM output is masked.
+// Group equal lanes to keep this within the 1 kHz settling interval.
+void light_column(unsigned next) {
+  if (!spatial)
+    return;
+  const Column *p = &strips[front][next];
+  const uint8_t *mask = color_masks[p->mask];
+  for (unsigned i = 0; i < 4; i++)
+    lamp.mask[i] = mask[i];
+#define CMP(b, c) PWM(b, 0x50 + 4 * (c))
+  CMP(1, 0) = CMP(1, 1) = CMP(2, 0) = CMP(2, 5) = CMP(3, 0) = CMP(3, 1) = CMP(3, 2) =
+      CMP(3, 3) = p->rgb[0];
+  CMP(0, 0) = CMP(0, 1) = CMP(0, 2) = CMP(0, 3) = CMP(2, 1) = CMP(2, 4) = CMP(3, 4) =
+      CMP(3, 5) = p->rgb[1];
+  CMP(0, 4) = CMP(0, 5) = CMP(1, 2) = CMP(1, 3) = CMP(1, 4) = CMP(1, 5) = CMP(2, 2) =
+      CMP(2, 3) = p->rgb[2];
+#undef CMP
 }

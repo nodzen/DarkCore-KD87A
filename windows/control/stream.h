@@ -46,7 +46,7 @@ static int sample_dc(HDC screen, int width, int height, uint8_t rgb[3]) {
   average_rgb(capture.bits, rgb);
   return 1;
 }
-static int screen_rgb(uint8_t rgb[3]) {
+static inline int screen_rgb(uint8_t rgb[3]) {
   HDC screen = GetDC(NULL);
   if (!screen)
     return 0;

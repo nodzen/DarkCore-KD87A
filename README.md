@@ -1,8 +1,8 @@
-# DarkCore 1.0 · KD87A White
+# DarkCore 1.0.1 · KD87A White
 
 [Русский](README.ru.md) · [Download Win64](https://github.com/nodzen/DarkCore-KD87A/releases) · [Install and restore (RU)](docs/wiki/Upgrade.md) · [Controls (RU)](docs/wiki/Control.md)
 
-Unofficial firmware for the **optical Dark Project KD87A White, GK8110P RGB REV1.1 PCB, M252SD2AE MCU**. This is the keyboard tested with 1.0 RC4. Version 1.0.0 has passed software tests only. Other revisions and mechanical models are not supported.
+Unofficial firmware for the **optical Dark Project KD87A White, GK8110P RGB REV1.1 PCB, M252SD2AE MCU**. This is the keyboard tested with 1.0 RC4. Version 1.0.1 has passed software tests only. Other revisions and mechanical models are not supported.
 
 **Flash at your own risk.** No warranty. Flashing erases settings and slots. An interrupted write can leave the keyboard unusable and may require an SWD programmer.
 
@@ -18,6 +18,8 @@ Close Control. Connect factory DP **without Esc**, or hold **Esc** while connect
 
 ## Features
 
-1000/2000 Hz scanning, 1000 Hz USB, NKRO, fast WASD, independent debounce and Snap Tap for A/D, W/S and Q/E. At 1000 Hz use **Fn+0** for static colour and **Fn+1…3** for onboard animations. Control → Effects includes a 24-step editor, six presets and primary screen colour sync (5–60 FPS). Only screen sync requires Control to stay open.
+1000/2000 Hz scanning, 1000 Hz USB, NKRO, fast WASD, independent debounce and Snap Tap for A/D, W/S and Q/E. At 1000 Hz use **Fn+0** for static colour and **Fn+1…3** for onboard animations.
+
+In **Control → Effects**, select slot 1–3 and try the Rainbow or Stripes preset. Adjust colours, width and speed in the live 17-column preview, then save to the selected slot. Nine presets, up to 24 colours and primary screen colour sync (5–60 FPS). Only screen sync requires Control to stay open.
 
 [Validation (RU)](docs/wiki/Validation.md) · [Build and test](docs/Build.md) · [GPL-3.0-only](LICENSE)

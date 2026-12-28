@@ -99,6 +99,8 @@ static unsigned effect_command(unsigned op, const uint8_t *p, uint8_t *out) {
   for (unsigned i = 0; i < 4; i++)
     if (p[i + 1] != (uint8_t)(crc >> (8 * i)))
       return 1;
+  if (op == DN_PREVIEW)
+    return !effects_preview(&staging);
   saved.slots[slot - 1] = staging;
   return save_profile();
 }
@@ -106,14 +108,14 @@ int command(const uint8_t *in, uint8_t *out) {
   if (in[0] != 'D' || in[1] != 'N' || in[2] != DN_VERSION || in[5] || in[31] != dn_crc(in))
     return 0;
   unsigned op = in[3];
-  if (op < DN_GET || op > DN_RGB)
+  if (op < DN_GET || op > DN_PREVIEW)
     return 0;
-  unsigned size = op == DN_APPLY    ? sizeof(Settings)
-                  : op == DN_SLOT   ? 2
-                  : op == DN_STAGE  ? 22
-                  : op == DN_COMMIT ? 5
-                  : op == DN_RGB    ? 4
-                                    : 0;
+  unsigned size = op == DN_APPLY                        ? sizeof(Settings)
+                  : op == DN_SLOT                       ? 2
+                  : op == DN_STAGE                      ? 22
+                  : op == DN_COMMIT || op == DN_PREVIEW ? 5
+                  : op == DN_RGB                        ? 4
+                                                        : 0;
   for (unsigned i = 6 + size; i < 31; i++)
     if (in[i])
       return 0;

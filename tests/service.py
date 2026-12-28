@@ -111,7 +111,7 @@ def exercise(Board, folder):
     normal.frame()
     assert normal.cmd(10) == version + p[12:16] + p[8:12]
     normal.cmd(2, normal.cmd(1) + b"\1", ok=False)
-    normal.cmd(15, ok=False)
+    normal.cmd(16, ok=False)
     print(
         "PASS version, PDID and core match in service and runtime; rejects extra profile data"
     )

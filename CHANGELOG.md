@@ -1,3 +1,11 @@
+# 1.0.1 · ADDBAFF5
+
+- Empty slots now clear the editor and show how to start. Save directly to the selected slot.
+- Live KD87A layout with nine presets, editable palettes, direction, width and speed. Onboard effects use 17 RGB columns at 1000 Hz. Preview without writing flash.
+- Run `sh tools/demo.sh` from source for a simulated keyboard and screen without USB access.
+
+**Software-tested only. Flash at your own risk.** Export your effects before upgrading: flashing resets settings and slots. [Установка](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.ru.md) · [Install](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.md)
+
 # 1.0.0 · 698E30F2
 
 - One static colour and three named onboard loops. Fn+0…3 switches slots at 1000 Hz.

@@ -234,8 +234,11 @@ static void timer_irq(void) {
   if (!dropping && !c)
     record_sample(s, 0, sampled, start, pc, pd);
   col = next;
-  if (!next) {
+  if (!next)
     light_boundary();
+  if (elapsed > MAX_SLOT)
+    light_column(next);
+  if (!next) {
     ++serial;
     if (dropping) {
       fault(4, start, 0);

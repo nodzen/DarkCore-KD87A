@@ -130,6 +130,39 @@ static void test_studio(void) {
   studio_open();
   assert(studio && onboard && can_stream() && !IsWindowEnabled(win));
   assert(!IsWindowEnabled(item(FX_CLEAR)));
+  assert(!draft.count && !IsWindowVisible(item(FX_LIST)));
+  studio_command(FX_ZERO + 1, BN_CLICKED);
+  select_choice(FX_PRESET, 1);
+  studio_command(FX_PRESET, CBN_SELCHANGE);
+  assert(draft.count == 6 && (draft.motion >> 5) == FX_WAVE);
+  uint8_t a[NCOLS][3], b[NCOLS][3];
+  effect_strip(&draft, 10, a);
+  draft.motion ^= 16;
+  effect_strip(&draft, 10, b);
+  assert(memcmp(a[0], a[6], 3) && !memcmp(a[0], b[16], 3));
+  studio_command(FX_ZERO + 3, BN_CLICKED);
+  assert(!draft.count && !draft.name[0] && !IsWindowVisible(item(FX_TIME)) &&
+         !IsWindowEnabled(item(FX_USE)) && !IsWindowEnabled(item(FX_WRITE)));
+  studio_command(FX_NEW, BN_CLICKED);
+  assert(draft.count == 2 && IsWindowVisible(item(FX_LIST)));
+  studio_command(FX_ZERO, BN_CLICKED);
+  assert(!draft.count && !IsWindowVisible(item(FX_PRESET)));
+  studio_command(FX_ZERO + 1, BN_CLICKED);
+  puts("PASS empty and static slots clear the editor; new loop and mirrored rainbow preview");
+  load_draft(&presets[5], 0);
+  assert(selection(FX_CURVE) == FX_HOLD && !IsWindowEnabled(item(FX_CURVE)));
+  effect_strip(&draft, 0, a);
+  effect_strip(&draft, 35, b);
+  assert(memcmp(a, b, sizeof a) && !memcmp(a[0], b[2], 3));
+  select_choice(FX_PATTERN, FX_WAVE);
+  studio_command(FX_PATTERN, CBN_SELCHANGE);
+  assert(selection(FX_CURVE) == FX_LINEAR && IsWindowEnabled(item(FX_CURVE)));
+  select_choice(FX_PATTERN, FX_GRADIENT);
+  studio_command(FX_PATTERN, CBN_SELCHANGE);
+  effect_strip(&draft, 0, a);
+  effect_strip(&draft, 42, b);
+  assert(!memcmp(a, b, sizeof a) && !IsWindowEnabled(item(FX_SPEED)));
+  puts("PASS moving stripes, smooth wave and stationary gradient");
   for (unsigned i = 0; i < sizeof presets / sizeof presets[0]; i++) {
     assert(valid_effect(&presets[i]));
     load_draft(&presets[i], 0);
@@ -158,7 +191,7 @@ static void test_studio(void) {
   assert(DeleteFileW(path));
   dirty = 0;
   studio_command(FX_ZERO + 2, BN_CLICKED);
-  assert(source_slot == 2 && selection(FX_TARGET) == 1);
+  assert(source_slot == 2);
   start_playback(FX_PREVIEW);
   assert(streaming && playback && sent_frames == 1);
   stop_playback();
@@ -195,7 +228,7 @@ static void test_studio(void) {
   start_playback(FX_SCREEN);
   assert(!playback && !capture.dc);
   SendMessageW(studio, WM_CLOSE, 0, 0);
-  puts("PASS Studio: 6 presets, preview, step edits, slot write/read-back, file round trip, "
+  puts("PASS Studio: 9 presets, preview, step edits, slot write/read-back, file round trip, "
        "RGB sampling, 2 kHz gate");
 }
 int main(void) {

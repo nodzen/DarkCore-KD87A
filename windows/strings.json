@@ -828,8 +828,8 @@
     "en": "Name"
   },
   "FxTime": {
-    "ru": "Длительность, мс",
-    "en": "Duration, ms"
+    "ru": "Время шага, мс",
+    "en": "Step time, ms"
   },
   "FxCurve": {
     "ru": "К следующему цвету",
@@ -884,8 +884,8 @@
     "en": "Clear slot"
   },
   "FxPreview": {
-    "ru": "Предпросмотр",
-    "en": "Preview"
+    "ru": "На клавиатуре",
+    "en": "Try on device"
   },
   "FxScreen": {
     "ru": "Цвет экрана",
@@ -900,8 +900,8 @@
     "en": "On startup: %ls"
   },
   "FxSaved": {
-    "ru": "Слот записан и проверен. Выберите его для профиля, затем примените или сохраните профиль.",
-    "en": "Slot verified. Select it for the profile, then apply or save the profile."
+    "ru": "Эффект записан. Нажмите «Выбрать для профиля», затем сохраните профиль в Control.",
+    "en": "Effect saved. Click Use in profile, then save the profile in Control."
   },
   "FxConfirm": {
     "ru": "Заменить содержимое слота №%u в памяти клавиатуры?",
@@ -924,8 +924,8 @@
     "en": "Offline editor. Slots and screen sync require firmware 1.0.0 or later."
   },
   "FxReady": {
-    "ru": "Выберите слот или шаблон. Слот 0 — цвет из основного окна. Шаг времени — 20 мс.",
-    "en": "Choose a slot or preset. Slot 0 is the main window colour. Timing increments: 20 ms."
+    "ru": "Нажмите на цвет внизу, чтобы изменить его. «На клавиатуре» — временный показ без записи.",
+    "en": "Click a swatch below to edit its colour. Try on device is temporary."
   },
   "FxNeedRate": {
     "ru": "Для показа на клавиатуре примените 1000 Гц и яркость выше нуля в основном окне.",
@@ -940,8 +940,8 @@
     "en": "Primary screen average. You can minimise this window. Frames are never saved."
   },
   "FxDraft": {
-    "ru": "Шаблон…",
-    "en": "Preset…"
+    "ru": "Шаблоны…",
+    "en": "Presets…"
   },
   "FxSlot": {
     "ru": "Слот %u",
@@ -970,5 +970,121 @@
   "FxPending": {
     "ru": "Слот выбран. Нажмите «Применить временно» или «Сохранить в клавиатуре».",
     "en": "Slot selected. Apply temporarily or save to the keyboard."
+  },
+  "FxPickMode": {
+    "ru": "Эффект",
+    "en": "Pattern"
+  },
+  "FxDir": {
+    "ru": "Движение",
+    "en": "Direction"
+  },
+  "FxScale": {
+    "ru": "Ширина волны",
+    "en": "Wavelength"
+  },
+  "FxSpeed": {
+    "ru": "Скорость",
+    "en": "Speed"
+  },
+  "FxAll": {
+    "ru": "Вся клавиатура",
+    "en": "Whole keyboard"
+  },
+  "FxWave": {
+    "ru": "Волна",
+    "en": "Wave"
+  },
+  "FxBars": {
+    "ru": "Полосы",
+    "en": "Stripes"
+  },
+  "FxComet": {
+    "ru": "Комета",
+    "en": "Comet"
+  },
+  "FxGradient": {
+    "ru": "Градиент",
+    "en": "Gradient"
+  },
+  "FxTwinkle": {
+    "ru": "Мерцание",
+    "en": "Twinkle"
+  },
+  "FxRight": {
+    "ru": "Вправо →",
+    "en": "Right →"
+  },
+  "FxLeft": {
+    "ru": "Влево ←",
+    "en": "Left ←"
+  },
+  "FxIn": {
+    "ru": "К центру",
+    "en": "Inward"
+  },
+  "FxOut": {
+    "ru": "От центра",
+    "en": "Outward"
+  },
+  "FxNew": {
+    "ru": "+ Создать",
+    "en": "+ New"
+  },
+  "FxBlank": {
+    "ru": "Слот пуст. Выберите шаблон или нажмите «Создать».",
+    "en": "Empty slot. Choose a preset or click New."
+  },
+  "FxStaticHint": {
+    "ru": "Слот 0 — постоянный цвет. Меняется в основном окне. Для анимации выберите слот 1–3.",
+    "en": "Slot 0 is a solid colour. Edit it in Control. Select slot 1–3 for animation."
+  },
+  "FxChoose": {
+    "ru": "Начните с шаблона →",
+    "en": "Start with a preset →"
+  },
+  "FxStaticTitle": {
+    "ru": "Постоянный цвет",
+    "en": "Solid colour"
+  },
+  "FxTarget": {
+    "ru": "Записать в слот %u",
+    "en": "Save to slot %u"
+  },
+  "FxUpgrade": {
+    "ru": "Для разноцветных полос нужна прошивка 1.0.1. Доступны макет и экспорт.",
+    "en": "Multicolour effects require firmware 1.0.1. Layout preview and export are available."
+  },
+  "FxNewName": {
+    "ru": "Мой цвет",
+    "en": "My colour"
+  },
+  "FxEditing": {
+    "ru": "Слот %u  ·  редактор",
+    "en": "Slot %u  ·  editor"
+  },
+  "FxSteps": {
+    "ru": "Цвета по порядку",
+    "en": "Colour sequence"
+  },
+  "FxStaticHelp": {
+    "ru": "Выберите слот 1, 2 или 3 слева для создания эффекта.",
+    "en": "Select slot 1, 2 or 3 on the left to create an effect."
+  },
+  "FxNoSteps": {
+    "ru": "Создайте свой эффект или выберите шаблон выше.",
+    "en": "Create an effect or choose a preset above."
+  },
+  "FxTry": {
+    "ru": "Идёт временный показ. «Стоп» вернёт подсветку профиля.",
+    "en": "Temporary preview. Stop restores the profile lighting."
+  },
+  "FxStepHint": {
+    "ru": "Добавляйте цвета кнопкой «+ Шаг», меняйте порядок стрелками.",
+    "en": "Add colours with + Step. Use the arrows to reorder them."
+  },
+  "FxMirrorMode": {
+    "ru": "Зеркало",
+    "en": "Mirror"
   }
 }

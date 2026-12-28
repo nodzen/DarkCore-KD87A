@@ -150,3 +150,66 @@ def timing(Board):
     print(
         "PASS 1 kHz RGB frame swap at scan boundary, peak setup", peak, "of 1240 ticks"
     )
+
+
+def spatial(Board):
+    from rgb_save import BusClock
+    from verify import T
+
+    b, s = new(Board, 1)
+    s[6:11] = bytes([1, 255, 255, 255, 100])
+    b.cmd(2, s)
+    b.frame()
+    program = bytearray(pattern(1))
+    program[19] = 32
+    program[23] = program[28] = 17
+    for i in range(7):
+        b.cmd(12, bytes([1, i]) + program[i * 20 : i * 20 + 20])
+    b.cmd(15, pack("<BI", 1, crc32(program)))
+    b.frame()
+    b.cmd(14, b"\2")
+    b.put(b.sy["period"], 1400)
+    b.put(b.sy["next_period"], 1400)
+    b.put(T + 4, 1400)
+    b.call(b.sy["light_sof"])
+    b.call(b.sy["light_sof"])
+    clock = BusClock(b, 8)
+    peak = 0
+    colors = []
+    for i in range(34):
+        clock.base = i * 2800
+        colors.append((b.get(0x40059050), b.get(0x40058060)))
+        cost = clock.slot(delay=4)
+        assert cost < 2800 and not b.get(b.sy["missed"]), (i, cost, clock.cnt)
+        peak = max(peak, cost)
+    clock.unhook()
+    assert (
+        colors[0] == (96, 0)
+        and len(set(colors[:17])) >= 8
+        and colors[:17] == colors[17:]
+    ), colors
+    b.poll()
+    b.poll()
+    for _ in range(21):
+        b.frame()
+    assert b.get(0x40058060) > 0
+    b.cmd(14)
+    b.frame()
+    assert b.get(0x40058060) == 96 and not b.ops
+    write(b, 1, program)
+    s[6] = 2
+    b.cmd(2, s)
+    b.cmd(3)
+    cold = Board(127, bytes(b.u.mem_read(0x9C00, 1024)))
+    cold.start()
+    cold.frame()
+    assert cold.cmd(1) == s and read(cold, 1) == program
+    assert cold.get(0x40059050) == 96 and cold.get(0x40058060) == 0
+    for _ in range(24):
+        cold.frame()
+    assert cold.get(0x40058060) > 0
+    print(
+        "PASS 17-column wave, RAM preview, stop, cold boot, 1 kHz worst IRQ",
+        peak,
+        "of 2800 cycles",
+    )

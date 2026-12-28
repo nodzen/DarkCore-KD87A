@@ -16,6 +16,7 @@ if __name__ == "__main__":
     storage.validate(Board)
     effects.run(Board)
     effects.timing(Board)
+    effects.spatial(Board)
     gaming.validate(Board)
     handoff.run(Board)
     rgb_save.run(Board)

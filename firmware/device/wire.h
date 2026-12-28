@@ -7,7 +7,7 @@
 enum { SCAN_1K = 1, SCAN_2K = 2 };
 enum { DN_GET = 1, DN_APPLY, DN_SAVE, DN_STATS };
 enum { LIGHT_OFF, LIGHT_STATIC, LIGHT_LAST = 4 };
-enum { DN_SLOT = 11, DN_STAGE, DN_COMMIT, DN_RGB };
+enum { DN_SLOT = 11, DN_STAGE, DN_COMMIT, DN_RGB, DN_PREVIEW };
 // Public profile. Padding outside this payload must be zero.
 typedef struct {
   uint8_t rate, down, up, socd[3], light;
