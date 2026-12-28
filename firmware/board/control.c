@@ -4,10 +4,14 @@
 #include "../device/storage.h"
 #include "../input/meter.h"
 static Settings current;
+static Profile saved;
+static Effect staging;
+static unsigned writing, part;
+static const Settings defaults = {.rate = SCAN_2K, .down = 2, .up = 2};
 static uint32_t generation;
 static volatile Store *const pages = (volatile Store *)0x9c00;
 static int apply(const Settings *s) {
-  if (!valid_settings(s))
+  if (!valid_settings(s) || (s->light > LIGHT_STATIC && !saved.slots[s->light - 2].count))
     return 0;
   InputProfile p = {s->down, s->up, {s->socd[0], s->socd[1], s->socd[2]}};
   if (s->quick_wasd != current.quick_wasd || s->down != current.down || s->up != current.up ||
@@ -18,28 +22,102 @@ static int apply(const Settings *s) {
     keyboard.filter.quick_wasd = s->quick_wasd;
   }
   board_request_rate(s->rate);
-  light_set(s);
+  effects_select(s, saved.slots);
   current = *s;
   return 1;
 }
 void profile_start(void) {
-  current = (Settings){.down = 2, .up = 2};
-  current.rate = SCAN_2K;
-  Settings s;
-  uint32_t n = restore(pages, &s);
-  if (n && apply(&s))
-    generation = n;
+  current = saved.settings = defaults;
+  generation = restore(pages, &saved);
+  apply(&saved.settings);
+}
+void select_slot(unsigned mode) {
+  if (mode < LIGHT_STATIC || mode > LIGHT_LAST || current.rate != SCAN_1K ||
+      (phase_flags() & 5) != 1 || (mode > LIGHT_STATIC && !saved.slots[mode - 2].count))
+    return;
+  current.light = mode;
+  if (!current.brightness)
+    current.brightness = 50;
+  effects_select(&current, saved.slots);
+}
+void cancel_upload(void) { writing = 0; }
+// Slot writes commit only that slot, never an unsaved input profile.
+static unsigned save_profile(void) {
+  uint32_t written = persist(pages, &saved);
+  generation = written ? written : restore(pages, &saved);
+  if (!generation) {
+    saved = (Profile){0};
+    saved.settings = defaults;
+  }
+  if (current.light > LIGHT_STATIC && !saved.slots[current.light - 2].count)
+    current.light = LIGHT_STATIC;
+  effects_select(&current, saved.slots);
+  return !written;
+}
+static unsigned effect_command(unsigned op, const uint8_t *p, uint8_t *out) {
+  unsigned slot = p[0], chunk = p[1];
+  if (op == DN_RGB)
+    return !effects_rgb(p);
+  if (slot > FX_SLOTS)
+    return 1;
+  if (op == DN_SLOT) {
+    if (chunk >= FX_PARTS || (!slot && chunk))
+      return 1;
+    if (!slot) {
+      for (unsigned i = 0; i < sizeof(Settings); i++)
+        out[i] = ((uint8_t *)&saved.settings)[i];
+    } else {
+      const uint8_t *src = (const uint8_t *)&saved.slots[slot - 1];
+      for (unsigned i = 0; i < FX_CHUNK; i++)
+        out[i] = src[chunk * FX_CHUNK + i];
+    }
+    out[20] = saved.settings.light;
+    return 0;
+  }
+  if (!slot)
+    return 1;
+  if (op == DN_STAGE) {
+    if (!chunk) {
+      writing = slot;
+      part = 0;
+    }
+    if (slot != writing || chunk != part || chunk >= FX_PARTS) {
+      writing = 0;
+      return 1;
+    }
+    for (unsigned i = 0; i < FX_CHUNK; i++)
+      ((uint8_t *)&staging)[chunk * FX_CHUNK + i] = p[2 + i];
+    part++;
+    return 0;
+  }
+  int complete = writing == slot && part == FX_PARTS;
+  writing = 0;
+  if (!complete || !valid_effect(&staging) ||
+      (!staging.count && (current.light == slot + 1 || saved.settings.light == slot + 1)))
+    return 1;
+  uint32_t crc = record_crc(&staging, sizeof staging);
+  for (unsigned i = 0; i < 4; i++)
+    if (p[i + 1] != (uint8_t)(crc >> (8 * i)))
+      return 1;
+  saved.slots[slot - 1] = staging;
+  return save_profile();
 }
 int command(const uint8_t *in, uint8_t *out) {
   if (in[0] != 'D' || in[1] != 'N' || in[2] != DN_VERSION || in[5] || in[31] != dn_crc(in))
     return 0;
   unsigned op = in[3];
-  if (op < DN_GET || op > DN_INFO)
+  if (op < DN_GET || op > DN_RGB)
     return 0;
-  for (unsigned i = op == DN_APPLY ? 6 + sizeof(Settings) : 6; i < 31; i++)
+  unsigned size = op == DN_APPLY    ? sizeof(Settings)
+                  : op == DN_SLOT   ? 2
+                  : op == DN_STAGE  ? 22
+                  : op == DN_COMMIT ? 5
+                  : op == DN_RGB    ? 4
+                                    : 0;
+  for (unsigned i = 6 + size; i < 31; i++)
     if (in[i])
       return 0;
-  if (op == DN_APPLY || op == DN_SAVE)
+  if (op == DN_APPLY || op == DN_SAVE || op == DN_COMMIT)
     meter_clear();
   if (op == DN_APPLY) {
     Settings s;
@@ -50,47 +128,36 @@ int command(const uint8_t *in, uint8_t *out) {
   }
   unsigned error = 0;
   if (op == DN_SAVE) {
-    // A valid request must also receive a definite reply on FMC failure.
-    // A later GET reports the live profile, not proof of persistence.
-    if (!persist(pages, &current)) {
-      error = 1;
-    } else {
-      Settings check;
-      uint32_t next = restore(pages, &check);
-      if (!next) {
-        error = 2;
-      } else {
-        for (unsigned i = 0; i < sizeof check; i++)
-          if (((uint8_t *)&check)[i] != ((uint8_t *)&current)[i])
-            error = 2;
-        if (!error)
-          generation = next;
-      }
-    }
+    saved.settings = current;
+    error = save_profile();
   }
   for (unsigned i = 0; i < 31; i++)
     out[i] = i < 5 ? in[i] : 0;
   out[3] |= 128;
   out[5] = error;
-  for (unsigned i = 0; i < sizeof current; i++)
-    out[6 + i] = ((uint8_t *)&current)[i];
-  for (unsigned i = 0; i < 4; i++)
-    out[6 + sizeof(Settings) + i] = generation >> (8 * i);
-  if (op == DN_INFO) {
-    // Identify without exposing profile contents or starting a measurement.
-    const uint8_t version[] = {DC_PARTS};
-    uint32_t code = REG(0x9800), chip = SYS(0);
-    for (unsigned i = 6; i < 27; ++i)
-      out[i] = 0;
-    for (unsigned i = 0; i < 4; ++i) {
-      out[6 + i] = version[i];
-      out[10 + i] = code >> (8 * i);
-      out[14 + i] = chip >> (8 * i);
-    }
-  } else if (op >= DN_LATENCY)
-    meter_reply(op, out);
-  else if (op >= DN_HEALTH)
-    diagnostic(op, out);
+  if (op >= DN_SLOT) {
+    out[5] = effect_command(op, in + 6, out + 6);
+  } else {
+    for (unsigned i = 0; i < sizeof current; i++)
+      out[6 + i] = ((uint8_t *)&current)[i];
+    for (unsigned i = 0; i < 4; i++)
+      out[6 + sizeof(Settings) + i] = generation >> (8 * i);
+    if (op == DN_INFO) {
+      // Identify without exposing profile contents or starting a measurement.
+      const uint8_t version[] = {DC_PARTS};
+      uint32_t code = REG(0x9800), chip = SYS(0);
+      for (unsigned i = 6; i < 27; ++i)
+        out[i] = 0;
+      for (unsigned i = 0; i < 4; ++i) {
+        out[6 + i] = version[i];
+        out[10 + i] = code >> (8 * i);
+        out[14 + i] = chip >> (8 * i);
+      }
+    } else if (op >= DN_LATENCY)
+      meter_reply(op, out);
+    else if (op >= DN_HEALTH)
+      diagnostic(op, out);
+  }
   out[27] = 'D';
   out[28] = 'C';
   if (op == DN_STATS) {

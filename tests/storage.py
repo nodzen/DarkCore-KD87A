@@ -20,7 +20,7 @@ def validate(Board):
         board.ops.clear()
         assert board.cmd(3) == first and not board.ops and pages(board) == good
         next_profile = bytes([3 - first[0]]) + first[1:]
-        for failure in range(1, 11):
+        for failure in range(1, 114):
             b = boot(good)
             assert b.cmd(2, next_profile) == next_profile
             b.fail = failure
@@ -36,5 +36,5 @@ def validate(Board):
     cold = boot(bytes(damaged))
     assert cold.cmd(1) != first and cold.generation == 2
     print(
-        "PASS profile: 20 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback"
+        "PASS profile: 226 interrupted saves across both banks, unchanged SAVE skips erase, CRC fallback"
     )

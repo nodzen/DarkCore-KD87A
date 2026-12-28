@@ -60,6 +60,7 @@ void scan_resume_save(void) {
   TIMER(0) = SCAN_TIMER;
 }
 void light_slower(unsigned ticks);
+void light_boundary(void);
 // At startup IRQs are already masked and TMR2 is not configured. At runtime
 // stop and prime from column 0. Never combine pre/post-change observations.
 void board_request_rate(uint8_t rate) {
@@ -210,7 +211,7 @@ static void timer_irq(void) {
     record_sample(s, c, sampled, start, pc, pd);
   // Prefetch the GPIO address during precharge rather than after it.
   volatile uint32_t *selected_pin = pin_lut[next];
-  if (lamp.update || lamp.programming)
+  if (lamp.update == 1 || lamp.programming)
     light_prepare(c);
   uint32_t mode_c = inputs_c, mode_d = inputs_d;
   __asm volatile("" ::"r"(selected_pin), "r"(mode_c), "r"(mode_d) : "memory");
@@ -234,6 +235,7 @@ static void timer_irq(void) {
     record_sample(s, 0, sampled, start, pc, pd);
   col = next;
   if (!next) {
+    light_boundary();
     ++serial;
     if (dropping) {
       fault(4, start, 0);

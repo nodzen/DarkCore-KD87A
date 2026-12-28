@@ -23,7 +23,7 @@ static inline unsigned light_window(unsigned flags, unsigned elapsed) {
   lamp.timeout = budget - elapsed;
   // Do not display the old colour on the IRQ that programs the first bank.
   // With the lamp blanked this IRQ can spend the pulse window on CMP writes.
-  if (!lamp.live || lamp.update)
+  if (!lamp.live || lamp.update == 1)
     return 0;
   return flags ? lamp.full : lamp.rgb;
 }

@@ -30,7 +30,7 @@ int program_page(volatile Page *page, const uint32_t *words) {
   int ok = issue(0x22, a, 0);
   for (unsigned i = 0; ok && i < 128; i++)
     ok = page->words[i] == ~0u;
-  for (unsigned i = 0; ok && i < 9; i++) {
+  for (unsigned i = 0; ok && i < RECORD_WORDS; i++) {
     ok = issue(0x21, a + 4 * i, words[i]) && page->words[i] == words[i];
   }
   FMC(0) = saved | 64;

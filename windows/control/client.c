@@ -6,11 +6,12 @@
 #include <setupapi.h>
 #include <stdio.h>
 #include "../../firmware/device/wire.h"
+#include "../../firmware/rgb/effects.h"
 #include "../identity.h"
 #include "../ui/language.h"
 static wchar_t detected[64];
 static int recognized, wrong_build;
-static uint8_t bound_identity[12], bound_save;
+static uint8_t bound_identity[12];
 static int bound;
 #include "../../firmware/device/latency.h"
 #define MODEL_TEXT DC_TITLE
@@ -24,7 +25,7 @@ static unsigned reasons;
 static uint32_t frames, drops, hz;
 
 static Settings current;
-static unsigned can_save, connected;
+static unsigned connected;
 static uint32_t generation;
 static uint8_t seq, scan;
 #ifndef TEST_CLIENT
@@ -123,13 +124,15 @@ static int connect_board(void) { return test_open = 1; }
 static int transfer(int read, uint8_t *frame);
 #endif
 static const wchar_t *problem;
-static int exchange(unsigned op, const Settings *s) {
+static int request(unsigned op, const void *payload, unsigned size, uint8_t reply[32]) {
   if (op != DN_INFO && !recognized)
     return 0;
   uint8_t frame[33] = {0, 'D', 'N', DN_VERSION, op, ++seq, 0};
   uint8_t *p = frame + 1;
-  if (op == DN_APPLY)
-    memcpy(p + 6, s, sizeof *s);
+  if (size > 25)
+    return 0;
+  if (size)
+    memcpy(p + 6, payload, size);
   p[31] = dn_crc(p);
   problem = T(SendFailed);
   if (!transfer(0, frame))
@@ -139,7 +142,7 @@ static int exchange(unsigned op, const Settings *s) {
     return 0;
   problem = T(BadReply);
   if (frame[0] || memcmp(p, "DN", 2) || p[2] != DN_VERSION || p[3] != (op | 128) ||
-      p[4] != seq || p[27] != 'D' || p[28] != 'C' || p[29] > 1 || p[31] != dn_crc(p))
+      p[4] != seq || p[27] != 'D' || p[28] != 'C' || p[29] != 1 || p[31] != dn_crc(p))
     return 0;
   if (p[5]) {
     if (op == DN_SAVE && p[5] == 1)
@@ -148,6 +151,15 @@ static int exchange(unsigned op, const Settings *s) {
       problem = T(ReadbackFailed);
     return 0;
   }
+  memcpy(reply, p, 32);
+  problem = NULL;
+  return 1;
+}
+static int exchange(unsigned op, const Settings *s) {
+  uint8_t p[32];
+  if (!request(op, s, op == DN_APPLY ? sizeof *s : 0, p))
+    return 0;
+  problem = T(BadReply);
   if (op == DN_INFO) {
     uint32_t chip, code;
     memcpy(&code, p + 10, 4);
@@ -161,8 +173,7 @@ static int exchange(unsigned op, const Settings *s) {
     wrong_build = 0;
     // Accept new releases speaking this protocol. Never transfer pending
     // edits across an identity change on an already opened HID connection.
-    if (bound &&
-        (memcmp(bound_identity, p + 6, sizeof bound_identity) || bound_save != p[29])) {
+    if (bound && memcmp(bound_identity, p + 6, sizeof bound_identity)) {
       problem = T(DeviceChanged);
       return 0;
     }
@@ -172,7 +183,6 @@ static int exchange(unsigned op, const Settings *s) {
       return 0;
     }
     memcpy(bound_identity, p + 6, sizeof bound_identity);
-    bound_save = p[29];
     bound = 1;
     recognized = 1;
     problem = NULL;
@@ -181,8 +191,8 @@ static int exchange(unsigned op, const Settings *s) {
   if (op == DN_LATENCY || op == DN_STOP) {
     Latency s1;
     memcpy(&s1, p + 6, sizeof s1);
-    if (p[29] != can_save || s1.count > 1024 || s1.last >= 2400000 || s1.ready > s1.last ||
-        s1.sum < s1.last || s1.sum > s1.count * 2400000u || (!s1.count && s1.last))
+    if (s1.count > 1024 || s1.last >= 2400000 || s1.ready > s1.last || s1.sum < s1.last ||
+        s1.sum > s1.count * 2400000u || (!s1.count && s1.last))
       return 0;
     if (p[26] > METER_BOOT)
       return 0;
@@ -192,8 +202,6 @@ static int exchange(unsigned op, const Settings *s) {
     return 1;
   }
   if (op >= DN_HEALTH && op <= DN_FIRST) {
-    if (connected && p[29] != can_save)
-      return 0;
     if (op == DN_HEALTH)
       memcpy(&health, p + 6, sizeof health);
     if (op == DN_TIMING)
@@ -205,8 +213,6 @@ static int exchange(unsigned op, const Settings *s) {
     return 1;
   }
   if (op == DN_STATS) {
-    if (connected && p[29] != can_save)
-      return 0;
     if (p[21] != 0 && p[21] != 1 && p[21] != 5 && p[21] != 7 && p[21] != 3)
       return 0;
     if (p[6] == RECOVERY_TAG) {
@@ -232,11 +238,8 @@ static int exchange(unsigned op, const Settings *s) {
       return 0;
   if (!valid_settings(&result) || (s && memcmp(&result, s, sizeof result)))
     return 0;
-  if (bound_save != p[29] || (op != DN_GET && can_save != p[29]))
-    return 0;
   current = result;
   scan = p[30];
-  can_save = p[29];
   memcpy(&generation, p + 6 + sizeof result, 4);
   if (op == DN_SAVE && !generation)
     return 0;
@@ -256,6 +259,7 @@ static int identify_board(void) {
   return 0;
 }
 static HWND win, status;
+static unsigned source_slot;
 static HFONT font;
 static HWND ctl(const wchar_t *cls, const wchar_t *name, DWORD style, int x, int y, int w,
                 int h, int id) {
@@ -316,11 +320,11 @@ static void perform_action(unsigned id) {
   problem = NULL;
   if (id == 3) {
     ok = identify_board() && exchange(DN_GET, NULL);
-  } else if (connected && (id == 1 || (id == 2 && can_save))) {
+  } else if (connected && (id == 1 || id == 2)) {
     Settings desired = current;
     desired.rate = rate_choice;
     desired.quick_wasd = quick;
-    desired.light = level ? LIGHT_STATIC : LIGHT_OFF;
+    desired.light = level ? LIGHT_STATIC + selected_slot : LIGHT_OFF;
     desired.solid[0] = GetRValue(picked);
     desired.solid[1] = GetGValue(picked);
     desired.solid[2] = GetBValue(picked);
@@ -345,7 +349,7 @@ static void perform_action(unsigned id) {
     if (ok && id == 2) {
       saving = 1;
       recognized = 0;
-      ok = can_save && exchange(DN_INFO, NULL) && exchange(DN_SAVE, &desired);
+      ok = exchange(DN_INFO, NULL) && exchange(DN_SAVE, &desired);
       uint32_t expected = generation;
       ok = ok && exchange(DN_GET, &desired) && expected == generation;
     }
@@ -358,7 +362,7 @@ static void perform_action(unsigned id) {
     ok = measure_rate();
   connected = ok;
   EnableWindow(GetDlgItem(win, 1), ok);
-  EnableWindow(GetDlgItem(win, 2), ok && can_save);
+  EnableWindow(GetDlgItem(win, 2), ok);
   if (!ok) {
     disconnect();
     if (problem || saving) {
@@ -374,7 +378,8 @@ static void perform_action(unsigned id) {
   picked = RGB(current.solid[0], current.solid[1], current.solid[2]);
   if (!picked && current.light == LIGHT_OFF)
     picked = RGB(255, 255, 255);
-  level = current.light == LIGHT_STATIC ? current.brightness : 0;
+  level = current.light ? current.brightness : 0;
+  selected_slot = current.light > LIGHT_STATIC ? current.light - 1 : 0;
   choice[0] = delay_choice(current.down);
   choice[1] = delay_choice(current.up);
   rate_choice = current.rate;
@@ -386,7 +391,7 @@ static void perform_action(unsigned id) {
            id == 1   ? T(TempApplied)
            : id == 2 ? T(Saved)
                      : T(Scanning),
-           can_save ? L"APROM" : T(RamProbe), (unsigned long)generation);
+           L"APROM", (unsigned long)generation);
   if (id == 3)
     swprintf(msg, 175, T(RateInfo), (unsigned long)hz, nominal_rate, (unsigned long)drops,
              locked ? T(Synced) : T(LocalClock), reasons & 1 ? T(Sensors) : L"",
@@ -404,7 +409,13 @@ static void action(unsigned id) {
   perform_action(id);
   refresh_choices();
 }
+#include "studio.h"
 static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) {
+  if (m == WM_COMMAND && LOWORD(a) == 215 && HIWORD(a) == BN_CLICKED) {
+    if (!live || stop_meter())
+      studio_open();
+    return 0;
+  }
   if (m == WM_COMMAND && LOWORD(a) == LANGUAGE_ID) {
     if (HIWORD(a) == CBN_SELCHANGE && switch_language()) {
       translate_buttons();
@@ -517,7 +528,7 @@ int WINAPI WinMain(HINSTANCE h, HINSTANCE prev, LPSTR args, int show) {
   ShowWindow(win, show);
   MSG msg;
   while (GetMessageW(&msg, NULL, 0, 0) > 0)
-    if (!IsDialogMessageW(win, &msg)) {
+    if (!IsDialogMessageW(studio ? studio : win, &msg)) {
       TranslateMessage(&msg);
       DispatchMessageW(&msg);
     }

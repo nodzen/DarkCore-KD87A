@@ -2,16 +2,17 @@
 
 from pathlib import Path
 from struct import pack, unpack_from
+
+from elftools.elf.elffile import ELFFile
 from unicorn import (
-    Uc,
     UC_ARCH_ARM,
+    UC_HOOK_MEM_READ,
+    UC_HOOK_MEM_WRITE,
     UC_MODE_MCLASS,
     UC_MODE_THUMB,
-    UC_HOOK_MEM_WRITE,
-    UC_HOOK_MEM_READ,
+    Uc,
 )
-from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_LR
-from elftools.elf.elffile import ELFFile
+from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_SP
 
 if not __debug__:
     raise RuntimeError("requires assertions")
@@ -230,7 +231,8 @@ class Board:
     def call(self, fn):
         self.calls += 1
         self.u.reg_write(UC_ARM_REG_LR, 0xF001)
-        self.u.emu_start(fn, 0xF000, count=50000)
+        # Full profile CRC and service core checks run only in the foreground.
+        self.u.emu_start(fn, 0xF000, count=160000 if fn == self.sy["poll_once"] else 50000)
         assert (
             self.u.reg_read(UC_ARM_REG_PC) == 0xF000
             and self.u.reg_read(UC_ARM_REG_SP) == self.callsp
@@ -366,7 +368,7 @@ class Board:
             assert not any(reply[22:27])
             self.generation = unpack_from("<I", reply, 18)[0]
         self.scans = reply[30]
-        if 5 <= op <= 9:
+        if 5 <= op <= 9 or op >= 11:
             return reply[6:27]
         if op == 1:
             self.cmd(4)

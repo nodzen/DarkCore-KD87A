@@ -181,15 +181,18 @@ def measured(Board, rate):
     b.frame()
     # Force the downcounter to wrap between column 1 and the ACK.
     assert b.cmd(8)[20] == 2
+    b.setup(33, 9, 512, n=1, data=b"\x02")
+    assert b.cmd(8)[20] == 2
     b.cycle = 12000
     for _ in range(rate + 1):
-        b.frame(A)
+        b.frame(A + [(4, 6)])  # unused seventh row is not a chord
     assert 2 in b.ready
     origin = b.get(b.sy["edge"])
     assert origin < 12000
     # poll_once samples watchdog SysTick, then usb_poll timestamps the event.
     b.cycle = (origin - 72000 + 2 * 240) & 0xFFFFFF
     b.packet(2)
+    b.setup(33, 9, 512, n=1, data=b"\x00")
     n, last, total, ready, bad = read()
     assert (n, last, total, bad) == (1, 72000, 72000, 0) and 0 < ready < last, (
         n,

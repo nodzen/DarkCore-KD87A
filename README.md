@@ -1,39 +1,23 @@
-# DarkCore for KD87A White
+# DarkCore 1.0 · KD87A White
 
-[Русский](README.ru.md) · [Download RC4 for Windows x64](https://github.com/nodzen/DarkCore-KD87A/releases/download/v1.0.0-rc.4/DarkCore-KD87A-1.0.0-rc.4-EE3DF523-Win64.zip) · [Release notes and checksums](https://github.com/nodzen/DarkCore-KD87A/releases/tag/v1.0.0-rc.4)
+[Русский](README.ru.md) · [Download Win64](https://github.com/nodzen/DarkCore-KD87A/releases) · [Install and restore (RU)](docs/wiki/Upgrade.md) · [Controls (RU)](docs/wiki/Control.md)
 
-![Tested and working on the Dark Project KD87A White — Optical switches • PCB GK8110P RGB REV1.1 • MCU M252SD2AE](docs/wiki/board-en.svg)
+Unofficial firmware for the **optical Dark Project KD87A White, GK8110P RGB REV1.1 PCB, M252SD2AE MCU**. This is the keyboard tested with 1.0 RC4. Version 1.0.0 has passed software tests only. Other revisions and mechanical models are not supported.
 
-Unofficial firmware. Other PCB revisions and mechanical models are untested.
+**Flash at your own risk.** No warranty. Flashing erases settings and slots. An interrupted write can leave the keyboard unusable and may require an SWD programmer.
+
+## Requirements
+
+- Windows x64, one keyboard with its original bootloader and either factory DP V1.04.01 or compatible DarkCore 1.x starting at 1.0 RC4.
+- Extract the **Win64 ZIP** from Releases, not Source code. Use the included `DarkCore-KD87A.bin`, Flash and Control together.
+- For rollback only, keep an original `DP.bin`. Extract the Dark Project V1.04.18 installer from `Software_DP.zip` with innoextract. Run `python tools/extract_dp.py "app/UpdateFirmware/GK8110DPRGB_V10401.exe"` with Python 3. The script checks both files without running the updater.
+
+## Install
+
+Close Control. Connect factory DP **without Esc**, or hold **Esc** while connecting DarkCore. In Flash choose DarkCore → Check → verify versions → Install. Wait for confirmation, reconnect without Esc, then click Read in Control. For rollback, connect DarkCore with Esc and choose Restore with the original DP.bin.
 
 ## Features
 
-- **SOCD (Snap Tap)** for A/D, W/S and Q/E only.
-- **1000 or 2000 Hz matrix scanning** compared with [≈293 Hz calculated for stock DP V1.04.01](docs/wiki/Architecture.md).
-- **USB SOF sync** at both scan rates. USB polling stays at 1000 Hz.
-- Independent press and release debounce (0, 1, 2, 4 or 6 ms) and fast WASD.
-- NKRO, Fn media keys and Fn+Win lock.
-- Static RGB, adjustable brightness and one onboard profile.
-- Measured scan rate and missed scans in Control.
+1000/2000 Hz scanning, 1000 Hz USB, NKRO, fast WASD, independent debounce and Snap Tap for A/D, W/S and Q/E. At 1000 Hz use **Fn+0** for static colour and **Fn+1…3** for onboard animations. Control → Effects includes a 24-step editor, six presets and primary screen colour sync (5–60 FPS). Only screen sync requires Control to stay open.
 
-## Install from factory DP V1.04.01
-
-**RC4 is the first public build.** Installation from stock and rollback have only been tested in simulation. Flashing resets settings. An interrupted write may require an SWD programmer.
-
-1. Extract the Win64 ZIP. Close Control and connect one keyboard over USB **without Esc**.
-2. Run `DarkCore-Flash.exe`, select DarkCore and click **1. Check**. Verify DP V1.04.01 and target core `EE3DF523`. Flash cannot check the PCB revision.
-3. Click **2. Install DarkCore**. Keep USB connected until Flash confirms success.
-4. Reconnect without Esc. Open `DarkCore-Control.exe` and click **Read** to check the installed firmware.
-
-If the write fails, keep power connected and save the error message before trying anything else. Restoring stock requires a separate original `DP.bin`.
-
-## Known issues
-
-- [Control may show no latency reading.](https://github.com/nodzen/DarkCore-KD87A/issues/1)
-- [RGB colour shifts below 100% brightness at 2000 Hz.](https://github.com/nodzen/DarkCore-KD87A/issues/2)
-
-[Wiki (RU)](docs/wiki/Home.md) · [Build and test](docs/Build.md) · [Contributing](CONTRIBUTING.md) · [GPL-3.0-only](LICENSE)
-
----
-
-The firmware and tools are provided **“AS IS”**, without warranty of any kind. Flashing may damage your keyboard or render it unusable. **Use at your own risk.**
+[Validation (RU)](docs/wiki/Validation.md) · [Build and test](docs/Build.md) · [GPL-3.0-only](LICENSE)

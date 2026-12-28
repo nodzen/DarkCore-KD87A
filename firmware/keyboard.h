@@ -20,7 +20,7 @@ typedef struct {
   Hid hid;
   uint8_t sampled[NCOLS], settled;
   volatile uint8_t win_lock;
-  uint8_t has_layer;
+  uint8_t has_layer, slot_request;
 } Keyboard;
 
 void keyboard_init(Keyboard *k);

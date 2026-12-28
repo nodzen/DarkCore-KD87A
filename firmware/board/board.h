@@ -16,6 +16,8 @@ void usb_start(void);
 void usb_poll(void);
 int command(const uint8_t *in, uint8_t *out);
 void profile_start(void);
+void select_slot(unsigned mode);
+void cancel_upload(void);
 void board_request_rate(uint8_t rate);
 void scan_pause_save(void);
 void scan_resume_save(void);

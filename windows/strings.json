@@ -96,7 +96,7 @@
     "en": "%ls\nCheck valid for %u:%02u"
   },
   "Custom": {
-    "ru": "Свой цвет…",
+    "ru": "Свой…",
     "en": "Custom…"
   },
   "Cyan": {
@@ -527,10 +527,6 @@
     "ru": " · очередь",
     "en": " · queue"
   },
-  "RamProbe": {
-    "ru": "RAM-проба",
-    "en": "RAM test"
-  },
   "RateInfo": {
     "ru": "Сканер ≈%lu / %d Гц  ·  пропуски: %lu\nUSB 1 кГц  ·  %ls%ls%ls%ls",
     "en": "Scanner ≈%lu / %d Hz  ·  missed: %lu\nUSB 1 kHz  ·  %ls%ls%ls%ls"
@@ -806,5 +802,173 @@
   "Zero": {
     "ru": "0 мс",
     "en": "0 ms"
+  },
+  "Effects": {
+    "ru": "Эффекты",
+    "en": "Effects"
+  },
+  "SlotLevel": {
+    "ru": "Слот %d  ·  %d%%",
+    "en": "Slot %d  ·  %d%%"
+  },
+  "FxTitle": {
+    "ru": "DarkCore · Студия RGB",
+    "en": "DarkCore · RGB Studio"
+  },
+  "Bank": {
+    "ru": "Память клавиатуры",
+    "en": "Onboard memory"
+  },
+  "Steps": {
+    "ru": "Шаги цикла",
+    "en": "Loop steps"
+  },
+  "FxName": {
+    "ru": "Имя",
+    "en": "Name"
+  },
+  "FxTime": {
+    "ru": "Длительность, мс",
+    "en": "Duration, ms"
+  },
+  "FxCurve": {
+    "ru": "К следующему цвету",
+    "en": "To next colour"
+  },
+  "FxHold": {
+    "ru": "Удерживать",
+    "en": "Hold"
+  },
+  "FxLinear": {
+    "ru": "Линейно",
+    "en": "Linear"
+  },
+  "FxSmooth": {
+    "ru": "Плавно",
+    "en": "Smooth"
+  },
+  "FxColor": {
+    "ru": "Изменить цвет",
+    "en": "Edit colour"
+  },
+  "FxAdd": {
+    "ru": "+ Шаг",
+    "en": "+ Step"
+  },
+  "FxDrop": {
+    "ru": "Удалить",
+    "en": "Delete"
+  },
+  "FxUse": {
+    "ru": "Выбрать для профиля",
+    "en": "Use in profile"
+  },
+  "FxSave": {
+    "ru": "Записать в слот",
+    "en": "Write to slot"
+  },
+  "FxEmpty": {
+    "ru": "Пусто",
+    "en": "Empty"
+  },
+  "FxOpen": {
+    "ru": "Открыть…",
+    "en": "Open…"
+  },
+  "FxExport": {
+    "ru": "Экспорт…",
+    "en": "Export…"
+  },
+  "FxClear": {
+    "ru": "Очистить слот",
+    "en": "Clear slot"
+  },
+  "FxPreview": {
+    "ru": "Предпросмотр",
+    "en": "Preview"
+  },
+  "FxScreen": {
+    "ru": "Цвет экрана",
+    "en": "Screen colour"
+  },
+  "FxStop": {
+    "ru": "Стоп",
+    "en": "Stop"
+  },
+  "FxStart": {
+    "ru": "При включении: %ls",
+    "en": "On startup: %ls"
+  },
+  "FxSaved": {
+    "ru": "Слот записан и проверен. Выберите его для профиля, затем примените или сохраните профиль.",
+    "en": "Slot verified. Select it for the profile, then apply or save the profile."
+  },
+  "FxConfirm": {
+    "ru": "Заменить содержимое слота №%u в памяти клавиатуры?",
+    "en": "Replace slot %u in keyboard memory?"
+  },
+  "FxDiscard": {
+    "ru": "Отменить изменения в редакторе?",
+    "en": "Discard unsaved editor changes?"
+  },
+  "FxBadFile": {
+    "ru": "Не удалось прочитать или записать эффект.",
+    "en": "Could not read or write the effect."
+  },
+  "FxError": {
+    "ru": "Нет подтверждения. Закройте студию и перечитайте профиль.",
+    "en": "Not confirmed. Close Studio and read the profile again."
+  },
+  "FxOffline": {
+    "ru": "Редактор без клавиатуры. Для слотов и захвата экрана нужна прошивка 1.0.0 или новее.",
+    "en": "Offline editor. Slots and screen sync require firmware 1.0.0 or later."
+  },
+  "FxReady": {
+    "ru": "Выберите слот или шаблон. Слот 0 — цвет из основного окна. Шаг времени — 20 мс.",
+    "en": "Choose a slot or preset. Slot 0 is the main window colour. Timing increments: 20 ms."
+  },
+  "FxNeedRate": {
+    "ru": "Для показа на клавиатуре примените 1000 Гц и яркость выше нуля в основном окне.",
+    "en": "To play on the keyboard, apply 1000 Hz and nonzero brightness in the main window."
+  },
+  "FxCapture": {
+    "ru": "Не удалось получить цвет основного монитора. Захват остановлен.",
+    "en": "Could not sample the primary display. Capture stopped."
+  },
+  "FxLive": {
+    "ru": "Средний цвет основного монитора. Можно свернуть окно. Кадры не сохраняются.",
+    "en": "Primary screen average. You can minimise this window. Frames are never saved."
+  },
+  "FxDraft": {
+    "ru": "Шаблон…",
+    "en": "Preset…"
+  },
+  "FxSlot": {
+    "ru": "Слот %u",
+    "en": "Slot %u"
+  },
+  "FxBusy": {
+    "ru": "Сначала выберите и сохраните другой активный слот.",
+    "en": "Select and save a different active slot first."
+  },
+  "FxStep": {
+    "ru": "%02u   #%02X%02X%02X    %4u мс   %ls",
+    "en": "%02u   #%02X%02X%02X    %4u ms   %ls"
+  },
+  "FxUnknown": {
+    "ru": "Нет данных",
+    "en": "Unavailable"
+  },
+  "FxActive": {
+    "ru": "Сейчас: %ls",
+    "en": "Playing: %ls"
+  },
+  "FxInvalid": {
+    "ru": "Задайте имя до 9 символов без эмодзи.",
+    "en": "Use a name of up to 9 characters without emoji."
+  },
+  "FxPending": {
+    "ru": "Слот выбран. Нажмите «Применить временно» или «Сохранить в клавиатуре».",
+    "en": "Slot selected. Apply temporarily or save to the keyboard."
   }
 }

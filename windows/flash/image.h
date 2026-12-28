@@ -44,10 +44,11 @@ static int inspect_image(byte *data, int native, struct image_info *out) {
   const byte protocols[] = {DN_VERSION, 1, sizeof(Settings), 0};
   const byte *meta = data + 0x9800;
   uint32_t length = word_at(meta + 20);
+  unsigned span = !meta[13] && !meta[14] && meta[15] == 4 ? 0x6000 : 0x9800;
   if (memcmp(meta + 4, "DCKD87A1", 8) || !compatible(meta + 12) ||
       word_at(meta + 16) != TARGET_PDID || memcmp(meta + 24, protocols, sizeof protocols) ||
-      memcmp(meta + 28, board, sizeof board) || length <= 320 || length > 0x6000 ||
-      length % 4 || word_at(data) != 0x20002000)
+      memcmp(meta + 28, board, sizeof board) || length <= 320 || length > span || length % 4 ||
+      word_at(data) != 0x20002000)
     return 0;
   for (unsigned i = 4; i < 320; i += 4) {
     uint32_t handler = word_at(data + i);
@@ -58,7 +59,7 @@ static int inspect_image(byte *data, int native, struct image_info *out) {
     if ((i < 0x9800 || i >= 0x9860) && data[i] != 0xff)
       return 0;
   uint32_t core = 0x811c9dc5u;
-  for (unsigned i = 0; i < 0x6000; i += 4)
+  for (unsigned i = 0; i < span; i += 4)
     core = (core ^ word_at(data + i)) * 16777619u;
   if (!core || core == UINT32_MAX || core != word_at(meta))
     return 0;

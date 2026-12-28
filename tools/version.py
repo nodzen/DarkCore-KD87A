@@ -13,6 +13,9 @@ m = re.fullmatch(pattern, VERSION)
 if not m:
     raise ValueError("Expected 1.minor.patch or 1.minor.patch-rc.N")
 PARTS = (1, int(m[1]), int(m[2]), int(m[3] or "0"))
+for tag in (VERSION, APP_VERSION):
+    if tag.startswith("1.0.0-rc.") and int(tag.split(".")[-1]) < 4:
+        raise ValueError("Minimum supported release: 1.0.0-rc.4")
 IMAGE = "DarkCore-KD87A.bin"
 if __name__ == "__main__":
     build = ROOT / "build"

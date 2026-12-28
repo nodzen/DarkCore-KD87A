@@ -5,6 +5,8 @@ static Latency latency;
 static const unsigned delays[] = {0, 2, 4, 6, 1}; // keep original control IDs
 static int delay_choice(unsigned ms) { return ms == 1 ? 4 : ms / 2; }
 static int selected_option(unsigned id) {
+  if (id >= 400 && id <= 403)
+    return id == 400 + source_slot;
   switch (id) {
   case 120:
   case 121:

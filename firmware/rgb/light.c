@@ -10,10 +10,12 @@ static volatile uint8_t selected;
 #include "../scheduler/pulse.h"
 Pulse lamp;
 #define pending lamp.update
+#define preparing lamp.programming
 #define remaining lamp.timeout
 #define live lamp.live
 #define indicator lamp.indicator
-static uint8_t peak[2];
+static uint8_t peak[2], duty[2];
+static unsigned fraction, active_duty;
 #define LAMP_TIMEOUT (4u * 24000u)
 
 // PWM pins only, matching DP's idle level (MSKDAT=0). Preload latches
@@ -88,18 +90,27 @@ void light_set(const Settings *s) {
   uint8_t rgb[3];
   // Scale duty here; the active scan period controls the pulse window.
   unsigned level = s->light == LIGHT_STATIC ? s->brightness : 0;
+  // At 2 kHz, short compare pulses lose a different fraction of each
+  // colour to bank start/unmask skew. Dim entire scans at fixed hue instead.
+  uint8_t next = selected ^ 1;
+  duty[next] = 100;
+  if (s->rate == SCAN_2K && level) {
+    duty[next] = level < 25 ? 25 : level;
+    level = level < 25 ? level * 4 : 100;
+  }
   for (unsigned i = 0; i < 3; i++)
     rgb[i] = (s->solid[i] * level * 2632u + 524288u) >> 20;
   for (unsigned i = 0; i < 3; i++)
     rgb[i] = (rgb[i] + 1) / 2;
-  uint8_t next = selected ^ 1;
   solid_plan(rgb, plan[next]);
   peak[next] = rgb[0] > rgb[1] ? rgb[0] : rgb[1];
   if (rgb[2] > peak[next])
     peak[next] = rgb[2];
   barrier();
   selected = next;
-  pending = 1;
+  // At the slow rate swap plans after the column select deadline.
+  // Keep showing the previous frame until then, without a dark scan.
+  pending = s->rate == SCAN_1K && !preparing && pending != 1 ? 2 : 1;
 }
 // Write one bank per slot with all masks closed. A new request invalidates
 // the partial plan. Only switch at a full scan boundary after buffer latch.
@@ -116,8 +127,12 @@ void light_slower(unsigned ticks) {
   pending = 1;
 }
 static unsigned bank;
-#define preparing lamp.programming
-uint32_t pwm_start;
+static inline void load_bank(unsigned i) {
+  const uint8_t *p = &plan[selected][i * 7];
+  for (unsigned j = 0; j < 6; j++)
+    PWM(i, 0x50 + 4 * j) = p[j] * (gain + 1);
+  masks[i] = lamp.mask[i] = p[6];
+}
 void light_prepare(unsigned col) {
   if (pending) {
     pending = 0;
@@ -126,17 +141,36 @@ void light_prepare(unsigned col) {
     bank = 0;
   }
   if (preparing && bank < 4) {
-    unsigned i = bank++;
-    const uint8_t *p = &plan[selected][i * 7];
-    for (unsigned j = 0; j < 6; j++)
-      PWM(i, 0x50 + 4 * j) = p[j] * (gain + 1);
-    masks[i] = p[6];
-    lamp.mask[i] = p[6];
+    load_bank(bank++);
   } else if (col == 16) {
     if (preparing) {
+      active_duty = duty[selected];
       lamp.rgb = peak[selected] * (gain + 1) * 6;
       lamp.full = 192 * (gain + 1);
     }
     preparing = 0;
   }
+}
+
+// Column 16 has already closed. Preserve MSKDAT lock indicators on dark scans.
+void light_boundary(void) {
+  // Outputs are still masked. Use the 1 kHz settling interval, not
+  // precharge: doing the writes before select would shorten settling.
+  if (pending == 2) {
+    for (unsigned i = 0; i < 4; i++)
+      load_bank(i);
+    pending = 0;
+    active_duty = 100;
+    lamp.rgb = peak[selected] * (gain + 1) * 6;
+    lamp.full = 192 * (gain + 1);
+    return;
+  }
+  if (preparing || !active_duty || active_duty == 100)
+    return;
+  fraction += active_duty;
+  unsigned dark = fraction < 100;
+  if (!dark)
+    fraction -= 100;
+  for (unsigned i = 0; i < 4; i++)
+    lamp.mask[i] = dark ? 63 : masks[i];
 }

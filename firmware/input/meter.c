@@ -60,22 +60,22 @@ void meter_frame(unsigned slot, const Samples *frame) {
   if (state == FILTERING && keyboard.settled) {
     // No pending edges: held is the already masked raw image of this scan.
     for (unsigned c = 0; c < NCOLS; ++c) {
-      if (!keyboard.filter.held[c])
+      if (!(keyboard.filter.held[c] & 63))
         continue;
-      if (c != column || keyboard.filter.held[c] != (1u << row)) {
+      if (c != column || (keyboard.filter.held[c] & 63) != (1u << row)) {
         reject();
         return;
       }
       col = c;
-      bit = keyboard.filter.held[c];
+      bit = keyboard.filter.held[c] & 63;
     }
   } else
     for (unsigned c = 0; c < NCOLS; c++) {
-      unsigned bits = (frame->raw[c] ^ keyboard.idle) & ~masks[c] & 127;
-      held |= keyboard.filter.held[c];
+      unsigned bits = (frame->raw[c] ^ keyboard.idle) & ~masks[c] & 63;
+      held |= keyboard.filter.held[c] & 63;
       if (!bits)
         continue;
-      if (bit || (bits & (bits - 1)) || bits >= 64) {
+      if (bit || (bits & (bits - 1))) {
         reject();
         return;
       }

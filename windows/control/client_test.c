@@ -4,10 +4,12 @@
 #include "core_id.h"
 static const uint8_t test_version[4] = {DC_PARTS};
 static Settings state = {.up = 2, .down = 2};
-static unsigned saves, fault, ram;
+static unsigned saves, fault;
 static int reading;
 static unsigned applies, info_calls;
 static unsigned stats_calls;
+static Effect slots[3], upload;
+static unsigned sent_frames;
 static int transfer(int read, uint8_t *f) {
   assert(test_open);
   uint8_t *p = f + 1;
@@ -16,7 +18,6 @@ static int transfer(int read, uint8_t *f) {
     return 1;
   }
   if (p[3] == DN_SAVE) {
-    assert(!ram);
     ++saves;
     if (fault == 7)
       return 0;
@@ -27,6 +28,17 @@ static int transfer(int read, uint8_t *f) {
     ++applies;
     memcpy(&state, p + 6, sizeof state);
   }
+  unsigned slot = p[6], chunk = p[7];
+  if (p[3] == DN_STAGE)
+    memcpy((uint8_t *)&upload + 20 * chunk, p + 8, 20);
+  if (p[3] == DN_COMMIT) {
+    uint32_t crc;
+    memcpy(&crc, p + 7, 4);
+    assert(crc == record_crc(&upload, sizeof upload));
+    slots[slot - 1] = upload;
+  }
+  if (p[3] == DN_RGB)
+    sent_frames++;
   memset(p + 6, 0, 21);
   if (p[3] == DN_INFO) {
     ++info_calls;
@@ -53,6 +65,8 @@ static int transfer(int read, uint8_t *f) {
     memcpy(p + 6, &state, sizeof state);
     memcpy(p + 6 + sizeof state, &saves, 4);
   }
+  if (p[3] == DN_SLOT && slot)
+    memcpy(p + 6, (uint8_t *)&slots[slot - 1] + chunk * 20, 20);
   p[3] |= 128;
   p[27] = 'D';
   p[28] = 'C';
@@ -95,7 +109,7 @@ static int transfer(int read, uint8_t *f) {
     }
     memcpy(p + 6, &reply, sizeof reply);
   }
-  p[29] = !ram;
+  p[29] = fault != 17;
   if (fault == 1)
     p[4]++;
   if (fault == 2)
@@ -105,6 +119,84 @@ static int transfer(int read, uint8_t *f) {
   p[30] = fault == 5 ? 128 : (fault == 6 ? seq & 127 : seq | 128);
   p[31] = dn_crc(p) ^ (fault == 4);
   return 1;
+}
+static void test_studio(void) {
+  assert(compatible((uint8_t[]){1, 0, 0, 4}) && !compatible((uint8_t[]){1, 0, 0, 3}));
+  state.brightness = 100;
+  state.light = 1;
+  state.rate = 1;
+  action(3);
+  assert(connected);
+  studio_open();
+  assert(studio && onboard && can_stream() && !IsWindowEnabled(win));
+  assert(!IsWindowEnabled(item(FX_CLEAR)));
+  for (unsigned i = 0; i < sizeof presets / sizeof presets[0]; i++) {
+    assert(valid_effect(&presets[i]));
+    load_draft(&presets[i], 0);
+    uint8_t color[3];
+    preview_rgb(&draft, 0, color);
+    assert(!memcmp(color, draft.key[0].rgb, 3));
+  }
+  SendMessageW(item(FX_ADD), BM_CLICK, 0, 0);
+  assert(step == 1 && draft.count == 5 && dirty);
+  SetDlgItemInt(studio, FX_TIME, 9999, FALSE);
+  studio_command(FX_TIME, EN_KILLFOCUS);
+  assert(draft.key[1].ticks == 255);
+  edit_step(FX_UP);
+  assert(!step && draft.key[0].ticks == 255);
+  edit_step(FX_DROP);
+  assert(draft.count == 4);
+  assert(write_slot(2, &draft) && !memcmp(&memory[1], &draft, sizeof draft));
+  wchar_t dir[MAX_PATH], path[MAX_PATH];
+  assert(GetTempPathW(MAX_PATH, dir) && GetTempFileNameW(dir, L"dcf", 0, path));
+  assert(effect_file(path, 1));
+  draft = presets[2];
+  assert(effect_file(path, 0) && !memcmp(&draft, &memory[1], sizeof draft));
+  FILE *bad = _wfopen(path, L"r+b");
+  assert(bad && !fseek(bad, 20, SEEK_SET) && fputc(23, bad) == 23 && !fclose(bad));
+  assert(!effect_file(path, 0) && !memcmp(&draft, &memory[1], sizeof draft));
+  assert(DeleteFileW(path));
+  dirty = 0;
+  studio_command(FX_ZERO + 2, BN_CLICKED);
+  assert(source_slot == 2 && selection(FX_TARGET) == 1);
+  start_playback(FX_PREVIEW);
+  assert(streaming && playback && sent_frames == 1);
+  stop_playback();
+  assert(!streaming && !playback && sent_frames == 2);
+  uint8_t pixels[SAMPLE_W * SAMPLE_H * 4] = {0}, rgb[3];
+  for (unsigned i = 0; i < sizeof pixels; i += 4) {
+    pixels[i] = 77;
+    pixels[i + 2] = 211;
+  }
+  average_rgb(pixels, rgb);
+  assert(rgb[0] == 211 && !rgb[1] && rgb[2] == 77);
+  assert(!changed_rgb(rgb, (uint8_t[]){213, 0, 76}));
+  assert(changed_rgb(rgb, (uint8_t[]){214, 0, 77}));
+  HDC src = CreateCompatibleDC(NULL);
+  HBITMAP bmp = CreateBitmap(128, 72, 1, 32, NULL);
+  HGDIOBJ old = SelectObject(src, bmp);
+  SetDCBrushColor(src, RGB(60, 90, 120));
+  FillRect(src, &(RECT){0, 0, 128, 72}, GetStockObject(DC_BRUSH));
+  assert(sample_dc(src, 128, 72, rgb) && rgb[0] == 60 && rgb[1] == 90 && rgb[2] == 120);
+  release_capture();
+  SelectObject(src, old);
+  DeleteObject(bmp);
+  DeleteDC(src);
+  studio_command(FX_USE, BN_CLICKED);
+  assert(!studio && selected_slot == 2 && IsWindowEnabled(win));
+  action(1);
+  assert(state.light == 3 && state.rate == 1);
+  game_command(131);
+  assert(!selected_slot);
+  action(1);
+  assert(state.light == 1 && state.rate == 2);
+  studio_open();
+  assert(!IsWindowEnabled(item(FX_SCREEN)));
+  start_playback(FX_SCREEN);
+  assert(!playback && !capture.dc);
+  SendMessageW(studio, WM_CLOSE, 0, 0);
+  puts("PASS Studio: 6 presets, preview, step edits, slot write/read-back, file round trip, "
+       "RGB sampling, 2 kHz gate");
 }
 int main(void) {
   state.rate = 2;
@@ -267,16 +359,17 @@ int main(void) {
   puts("PASS Control accepts future protocol-compatible firmware, rejects wrong major, invalid "
        "chip/core and mid-edit or mid-save changes");
   fault = 0;
-  ram = 1;
+  test_studio();
+  fault = 17;
   action(3);
-  assert(connected && !IsWindowEnabled(GetDlgItem(win, 2)));
+  assert(!connected && !IsWindowEnabled(GetDlgItem(win, 2)));
   action(2);
   assert(saves == 3);
   for (fault = 1; fault <= 6; fault++) {
     action(3);
     assert(!connected && !IsWindowEnabled(GetDlgItem(win, 1)));
   }
-  puts("PASS Win64 Control (mock HID): apply, save, RAM probe, reject seq, "
+  puts("PASS Win64 Control (mock HID): apply, save, reject seq, "
        "signature, report ID, CRC, stalled or uncalibrated scanner, lost SAVE "
        "and FMC errors without retry");
 }

@@ -6,7 +6,8 @@
 #include "../input/filter.h"
 enum { SCAN_1K = 1, SCAN_2K = 2 };
 enum { DN_GET = 1, DN_APPLY, DN_SAVE, DN_STATS };
-enum { LIGHT_OFF, LIGHT_STATIC };
+enum { LIGHT_OFF, LIGHT_STATIC, LIGHT_LAST = 4 };
+enum { DN_SLOT = 11, DN_STAGE, DN_COMMIT, DN_RGB };
 // Public profile. Padding outside this payload must be zero.
 typedef struct {
   uint8_t rate, down, up, socd[3], light;
@@ -18,8 +19,8 @@ static inline int valid_settings(const Settings *s) {
   if (!filter_ms_valid(s->down) || !filter_ms_valid(s->up) ||
       (s->rate != SCAN_1K && s->rate != SCAN_2K) || s->quick_wasd > 1)
     return 0;
-  return (s->socd[0] | s->socd[1] | s->socd[2]) <= 3 && s->light <= LIGHT_STATIC &&
-         s->brightness <= 100;
+  return (s->socd[0] | s->socd[1] | s->socd[2]) <= 3 && s->light <= LIGHT_LAST &&
+         (s->light <= LIGHT_STATIC || s->rate == SCAN_1K) && s->brightness <= 100;
 }
 static inline uint8_t dn_crc(const uint8_t *p) {
   uint8_t c = 0;

@@ -21,7 +21,7 @@ static uint32_t code_id(void) {
   // Address 0 is the physical vector table, not a C null pointer.
   uintptr_t base = 0;
   __asm volatile("" : "+r"(base));
-  return digest((const volatile uint32_t *)base, 0x6000 / 4);
+  return digest((const volatile uint32_t *)base, 0x9800 / 4);
 }
 static int known(void) {
   return RECORD[15] == COMMIT && installed() && RECORD[0] == digest(RECORD + 7, 8);

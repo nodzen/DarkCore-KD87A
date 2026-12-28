@@ -1,15 +1,16 @@
 """APROM contains one linked image and ISP metadata, never DP instructions."""
 
-from pathlib import Path
-from version import IMAGE, VERSION, PARTS
 from hashlib import sha256
-from struct import pack_into, unpack_from, iter_unpack
+from pathlib import Path
+from struct import iter_unpack, pack_into, unpack_from
+
 from elftools.elf.elffile import ELFFile
+from version import IMAGE, PARTS, VERSION
 
 if not __debug__:
     raise SystemExit("assertions required")
 t = Path("build")
-span = 0x6000
+span = 0x9800
 with (t / "core.elf").open("rb") as f:
     elf = ELFFile(f)
     text = elf.get_section_by_name(".text")

@@ -62,8 +62,16 @@ static void bind(Keyboard *k) {
     for (unsigned c = 0; c < NCOLS; ++c) {
       uint8_t held = k->filter.held[c];
       k->layered[c] &= held;
-      if (fn)
-        k->layered[c] |= held & ~k->previous[c] & fn_mask[c];
+      if (fn) {
+        unsigned edge = held & ~k->previous[c];
+        k->layered[c] |= edge & fn_mask[c];
+        // Fn+0 .. Fn+3: consume the number through release, even if Fn
+        // is released first. A number already held retains its base action.
+        if ((edge & 2) && (c == 10 || (c >= 1 && c <= 3))) {
+          k->layered[c] |= 2;
+          k->slot_request = c == 10 ? 1 : c + 1;
+        }
+      }
       k->previous[c] = held;
       if (c >= 2 && c <= 13 && (k->layered[c] & 1)) {
         unsigned bit = consumer_bit[c - 2];
@@ -132,7 +140,7 @@ void keyboard_samples(Keyboard *k, const Samples *in) {
     if (reuse && k->sampled[c] == in->raw[c] && !k->filter.pending[c])
       continue;
     k->sampled[c] = in->raw[c];
-    uint8_t raw = (in->raw[c] ^ k->idle) & ~masks[c] & 127;
+    uint8_t raw = (in->raw[c] ^ k->idle) & ~masks[c] & 63;
     if (instant) {
       // No pending timestamps can survive keyboard_profile().
       changed |= raw ^ k->filter.held[c];

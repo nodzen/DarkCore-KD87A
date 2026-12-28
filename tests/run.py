@@ -1,11 +1,12 @@
 """Run with the freshly linked APROM. No path to real hardware."""
 
-from board import Board, folder
-import service
+import effects
 import gaming
 import handoff
 import rgb_save
+import service
 import storage
+from board import Board, folder
 
 if __name__ == "__main__":
     if not __debug__:
@@ -13,6 +14,8 @@ if __name__ == "__main__":
     Board(127, pdid=0, identity=None)
     service.exercise(Board, folder)
     storage.validate(Board)
+    effects.run(Board)
+    effects.timing(Board)
     gaming.validate(Board)
     handoff.run(Board)
     rgb_save.run(Board)

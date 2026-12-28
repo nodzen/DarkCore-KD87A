@@ -1,3 +1,12 @@
+# 1.0.0 · 698E30F2
+
+- One static colour and three named onboard loops. Fn+0…3 switches slots at 1000 Hz.
+- Control RGB Studio: six presets, 24 editable steps, preview, .dcfx files and 5–60 FPS screen colour sync.
+- Fixed two sources of missed measurements and changed the 2000 Hz dimming method. Hardware confirmation is pending.
+- Use the included Flash and Control. Upgrades from 1.0 RC4 reset the profile and slots.
+
+**Software-tested only. Flash at your own risk.** [Установка](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.ru.md) · [Install](https://github.com/nodzen/DarkCore-KD87A/blob/main/README.md)
+
 # 1.0.0-rc.4 · EE3DF523
 
 🔴 **Tested and working on the optical Dark Project KD87A White, PCB GK8110P RGB REV1.1, MCU M252SD2AE.**

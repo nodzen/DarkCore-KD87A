@@ -60,6 +60,8 @@ static int game_command(unsigned id) {
     rate_choice = id - 129;
   else
     quick = !quick;
+  if (rate_choice == SCAN_2K)
+    selected_slot = 0;
   SetWindowTextW(status, T(Pending));
   refresh_choices();
   return 1;

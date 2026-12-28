@@ -1,4 +1,5 @@
 import struct
+
 from capstone import CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, Cs
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
 

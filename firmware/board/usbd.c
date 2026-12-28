@@ -33,6 +33,7 @@ static void init_slot(unsigned ep) {
   CFG(ep) = mode[ep];
 }
 static void reset_bus(void) {
+  cancel_upload();
   service_clear();
   usb = (Usb){0};
   hid_bus(&keyboard.hid, BUS_RESET);
@@ -140,6 +141,7 @@ static void dispatch(unsigned bytes) {
     return;
   }
   if (!req[0] && req[1] == 9) {
+    meter_clear();
     for (unsigned i = 2; i < 6; i++)
       init_slot(i);
     service_clear();
@@ -147,8 +149,10 @@ static void dispatch(unsigned bytes) {
     if (h->configured)
       LEN(5) = VENDOR_LEN;
   }
-  if (h->boot != boot)
+  if (h->boot != boot) {
+    meter_clear();
     cancel(2);
+  }
   CFG(0) |= 128;
   if (req[0] & 128) {
     stage = DATA_IN;
@@ -277,7 +281,8 @@ void usb_poll(void) {
     if (USB(0x20) & 0xf00)
       observed = 0x1000000u;
   }
-  if (meter_lease && (flags & (5 | SETUPIF)))
+  // Routine setup traffic (including lock LEDs) must not reset measurements.
+  if (meter_lease && (flags & 5))
     meter_clear();
   if (flags)
     STATUS = flags; // W1C only the observed events
@@ -308,6 +313,7 @@ void usb_poll(void) {
     } else if (a & 2) {
       wake_fn = ~0u;
       service_clear();
+      cancel_upload();
       hid_bus(h, SUSPEND);
       for (unsigned i = 2; i < 6; i++)
         cancel(i);

@@ -1,7 +1,7 @@
 #pragma once
 #include <commdlg.h>
 static COLORREF picked, custom[16];
-static int level;
+static int level, selected_slot;
 static const COLORREF swatch[] = {RGB(255, 255, 255), RGB(255, 30, 22),  RGB(255, 117, 20),
                                   RGB(255, 215, 45),  RGB(35, 230, 92),  RGB(40, 215, 255),
                                   RGB(20, 78, 255),   RGB(154, 78, 255), RGB(255, 58, 161)};
@@ -10,8 +10,9 @@ static void palette_layout(void) {
                                 MSG_Cyan,  MSG_Blue, MSG_Violet, MSG_Pink};
   for (int i = 0; i < 9; i++)
     ui_button(names[i], 38 + 41 * i, 505, 34, 34, 200 + i);
-  ui_button(MSG_Custom, 417, 505, 128, 34, 209);
-  ui_button(MSG_Off, 553, 505, 122, 34, 210);
+  ui_button(MSG_Custom, 411, 505, 90, 34, 209);
+  ui_button(MSG_Off, 507, 505, 65, 34, 210);
+  ui_button(MSG_Effects, 578, 505, 100, 34, 215);
   const wchar_t *pct[] = {L"25%", L"50%", L"75%", L"100%"};
   for (int i = 0; i < 4; i++)
     text_button(pct[i], 354 + 82 * i, 464, 75, 30, 211 + i);
@@ -27,7 +28,9 @@ static void palette_paint(HDC dc) {
   box(dc, (RECT){22, 458, 694, 550}, SURFACE, EDGE, 18);
   label(dc, 38, 463, 110, subtitle, INK, T(Lighting));
   wchar_t str[40];
-  if (level)
+  if (selected_slot)
+    swprintf(str, 40, T(SlotLevel), selected_slot, level);
+  else if (level)
     swprintf(str, 40, L"#%02X%02X%02X  ·  %d%%", GetRValue(picked), GetGValue(picked),
              GetBValue(picked), level);
   else
@@ -37,7 +40,8 @@ static void palette_paint(HDC dc) {
 }
 static void palette_draw(DRAWITEMSTRUCT *d) {
   int id = (int)d->CtlID;
-  int on = id < 209 ? level && picked == swatch[id - 200] : level == (id - 210) * 25;
+  int on = id < 209 ? !selected_slot && level && picked == swatch[id - 200]
+                    : level == (id - 210) * 25;
   RECT r = d->rcItem;
   HDC dc = d->hDC;
   FillRect(dc, &r, sheet);
@@ -76,6 +80,8 @@ static void palette_select(int id) {
     picked = c.rgbResult;
   } else if (id < 209)
     picked = swatch[id - 200];
+  if (id <= 210)
+    selected_slot = 0;
   if (id >= 210)
     level = (id - 210) * 25;
   else if (!level)

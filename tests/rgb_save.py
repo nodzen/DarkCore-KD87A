@@ -3,9 +3,9 @@ The board reported P=694, start=80 and setup=544. Neither the preceding
 period nor the bus wait states are present in the report. Do not treat as a trace.
 """
 
-from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
-from verify import WallClock, T, readings
 from gaming import new
+from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
+from verify import T, WallClock, readings
 
 
 class BusClock(WallClock):
@@ -124,7 +124,7 @@ def verify_protection(Board):
         # start, phase_boundary guard, setup; the old incident recorded 80 and 544.
         observed = [80, 270, 544]
 
-        def inject(cpu, access, address, size, value, user):
+        def inject(cpu, access, address, size, value, user, observed=observed):
             b.put(address, observed.pop(0))
 
         h = b.u.hook_add(UC_HOOK_MEM_READ, inject, begin=T + 12, end=T + 12)

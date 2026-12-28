@@ -1,5 +1,6 @@
 #include "board.h"
 #include "runtime.h"
+#include "../rgb/effects.h"
 extern uint32_t __start_bss[], __end_bss[], STACK_TOP[];
 extern const uintptr_t vectors[];
 static void park(void);
@@ -38,7 +39,7 @@ static inline void wait_ticks(unsigned cycles) {
 }
 static const uint8_t pins[NCOLS] = {28, 29, 46, 48, 49, 50, 81, 80, 2,
                                     63, 82, 83, 84, 85, 86, 16, 17};
-// PF1/PF0 double as ICE_CLK/ICE_DAT. The SRAM probe never claims either.
+// PF1/PF0 double as ICE_CLK/ICE_DAT. Leave both intact while debugging.
 static unsigned debug_mode;
 static int reserved(unsigned i) { return debug_mode && (i == 6 || i == 7); }
 static void park(void) {
@@ -97,6 +98,11 @@ static void drain(void) {
     keyboard_samples(&keyboard, s);
     if (meter_lease)
       meter_frame(consumed & 3, s);
+    if (keyboard.slot_request) {
+      select_slot(keyboard.slot_request);
+      keyboard.slot_request = 0;
+    }
+    effects_tick();
   } else {
     unsigned ones = 0;
     for (unsigned i = 0; i < NCOLS; i++)

@@ -1,6 +1,7 @@
 """BIOS -> Windows bus reset after a working configured boot keyboard."""
 
 from pathlib import Path
+
 from unicorn import UC_HOOK_MEM_WRITE
 
 U = 0x400C0000
@@ -70,16 +71,17 @@ def elapse(b, ms):
         b.poll()
 
 
+def pullup(cpu, access, a, n, v, writes):
+    writes.append(bool(v & 256))
+
+
 def run(Board):
     race(Board)
     for tries in (1, 3):
         b = bios(Board)
         writes = []
 
-        def pullup(cpu, access, a, n, v, data):
-            writes.append(bool(v & 256))
-
-        b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, begin=U + 16, end=U + 16)
+        b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, writes, begin=U + 16, end=U + 16)
         for i in range(tries):
             busreset(b)
             b.put(U + 16, 0x7D0)
@@ -102,7 +104,7 @@ def run(Board):
     # Even a very slow host must be able to complete standard control traffic.
     b = bios(Board)
     writes = []
-    b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, begin=U + 16, end=U + 16)
+    b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, writes, begin=U + 16, end=U + 16)
     busreset(b)
     for length in (8, 18, 64):
         elapse(b, 1750)
@@ -114,7 +116,7 @@ def run(Board):
     for case in ("sleep", "detach", "quick", "service"):
         b = bios(Board) if case != "service" else Board(0, esc=True)
         writes = []
-        b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, begin=U + 16, end=U + 16)
+        b.u.hook_add(UC_HOOK_MEM_WRITE, pullup, writes, begin=U + 16, end=U + 16)
         b.put(U + 20, 1)
         if case == "sleep":
             b.put(U + 16, 0x7D2)

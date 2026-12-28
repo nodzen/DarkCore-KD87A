@@ -1,7 +1,7 @@
 """Remove Zig 0.13's wall-clock COFF timestamp before signing or hashing."""
 
 from pathlib import Path
-from struct import unpack_from, pack_into
+from struct import pack_into, unpack_from
 
 for app in ("Flash", "Control"):
     path = Path("build") / f"DarkCore-{app}.exe"

@@ -2,8 +2,9 @@
 
 import hashlib
 import struct
-from version import ROOT, IMAGE, VERSION, PARTS, APP_VERSION
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from version import APP_VERSION, IMAGE, PARTS, ROOT, VERSION
 
 build = ROOT / "build"
 files = ("DarkCore-Control.exe", "DarkCore-Flash.exe", IMAGE)
@@ -34,6 +35,25 @@ for file in files[:2]:
     ):
         raise SystemExit(f"Not a normalized x64 PE file: {file}")
 name = f"DarkCore-KD87A-{VERSION}-{identity:08X}-Win64.zip"
+# Keep the offline instructions, their local links and rollback helper usable.
+for path in (
+    "LICENSE",
+    "README.md",
+    "README.ru.md",
+    "docs/Test-results.txt",
+    "docs/SHA256SUMS",
+    "docs/Build.md",
+    "docs/Release.md",
+    "CHANGELOG.md",
+    "requirements.txt",
+    "tools/extract_dp.py",
+    "docs/wiki/Home.md",
+    "docs/wiki/Upgrade.md",
+    "docs/wiki/Control.md",
+    "docs/wiki/Architecture.md",
+    "docs/wiki/Validation.md",
+):
+    bodies[path] = (ROOT / path).read_bytes()
 with ZipFile(build / name, "w") as archive:
     for filename, data in bodies.items():
         entry = ZipInfo(filename)
@@ -41,8 +61,8 @@ with ZipFile(build / name, "w") as archive:
         entry.external_attr = 0o100644 << 16
         archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
 with ZipFile(build / name) as archive:
-    if tuple(archive.namelist()) != files or any(
-        archive.read(f) != bodies[f] for f in files
+    if tuple(archive.namelist()) != tuple(bodies) or any(
+        archive.read(f) != bodies[f] for f in bodies
     ):
         raise SystemExit("Archive read-back failed")
 for file in (*files, name):
