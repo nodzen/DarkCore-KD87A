@@ -1,8 +1,8 @@
-# Build and reproduce 1.0.0-rc.4
+# Build and test
 
-The project is self-contained. No device, stock binary, registry export, HID capture or private SDK is an input. Paths below are relative to the root of this repository. Do not use `python -O`.
+RC4 was built on macOS arm64 with Apple Clang 21.0.0 (clang-2100.4.1.1), CPython 3.12.16 and the packages in [requirements.txt](../requirements.txt). Zig 0.13.0 supplies LLD and the Win64 cross-compiler. The Windows tests need Wine or CrossOver with a desktop. No keyboard or factory image is required.
 
-Reference environment: macOS arm64, Apple Clang 21.0.0 (clang-2100.4.1.1, `arm-none-eabi` target), CPython 3.12.16, the pins in `requirements.txt` including Zig 0.13.0. `ziglang` supplies LLD and the Win64 C cross-compiler. The Windows tests require a functioning Wine/CrossOver x64 environment with a desktop. No device needed. Other clang versions may change code generation, image ID and timing.
+Run from the repository root with Python assertions enabled.
 
 ```sh
 python3.12 -m venv .venv
@@ -14,11 +14,9 @@ WINE=wine64 sh tools/test-windows.sh
 python3 tools/bundle.py
 ```
 
-`WINE` must be an executable path or command name. Use a wrapper script if Wine needs additional arguments. `sh tools/build.sh arm` builds only the ARM image. It does not refresh stale EXEs. `sh tools/test-windows.sh compile` only compiles test programs; it does not replace running them. Run the ARM tests **before** either Windows test command: service replies come from the freshly linked image. The Windows script isolates destructive file tests in a temporary directory. Corruption tests operate on a separate `offline-fixture.bin`.
+- `sh tools/build.sh arm` builds only the firmware.
+- Run the ARM suite first. It generates the service replies used by the Windows tests.
+- Set `WINE` to a wrapper script if your setup needs extra arguments. CI uses `sh tools/test-windows.sh compile` to compile the Windows tests without running them.
+- `tools/bundle.py` packages the BIN and both EXEs in `build/` only if they match [the reference hashes](SHA256SUMS). A different compiler may change the core ID and scan timing.
 
-- `tools/pack.py` checks vectors, memory boundaries, section layout and padding; generates metadata, the core ID and an embedded SHA-256 checksum. No vendor base image.
-- `tools/normalize_pe.py` clears the COFF wall-clock timestamp on the two unsigned build outputs. Do not run it on signed binaries.
-- `tools/bundle.py` checks all three reference hashes in `docs/SHA256SUMS`, the independent Windows version and the descriptor and checksum of the BIN, writes a deterministic three-file archive and prints digests. It deliberately refuses any mismatched output. A different build needs its own qualification and release identity. Comparing the three file hashes is more portable than comparing ZIP compression across zlib implementations.
-- CI builds both targets and runs the ARM suite. Win64 execution and real-board tests are separate release gates. Never use CI output as a hardware-approved build by default.
-
-[Release checklist](Release.md) · [RC4 checksums](SHA256SUMS) · [Offline results](Test-results.txt) · [Wiki](wiki/Home.md)
+[Test results](Test-results.txt) · [Release checklist](Release.md)

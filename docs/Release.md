@@ -1,9 +1,9 @@
-# Preparing a GitHub pre-release
+# Release checklist
 
-1. Use only this repository. Keep lab work, device identifiers, stock firmware, transfer logs and private migration utilities out of the Git tree.
-2. Follow [Build.md](Build.md). For firmware-only releases change `VERSION` and keep `windows/VERSION` unchanged. For a new tool release update `windows/VERSION` separately. Then test the linked image and both applications, review their hashes and record the three files in `docs/SHA256SUMS` in Control, Flash, BIN order. Update the results, Wiki and changelog. Never replace a published build in place. For a firmware-only change check that both EXE hashes still match the previous release. Existing users with compatible tools only need the new BIN.
-3. From the clean release commit run `WINE=wine64 sh tools/release.sh` in the active Python environment. This exports HEAD, extracts the source ZIP, rebuilds both targets, runs the ARM and Win64 suites, checks all three known hashes and creates the assets under `build/release-<version>/`. Use an absolute path for a custom Wine wrapper. The script refuses to overwrite an existing release directory.
-4. Verify the commit and review the archives. Suggested tag for this candidate is `v1.0.0-rc.4`. Use **Pre-release** and leave **Latest** off. Use RELEASE.md as the release text. Attach the Win64 archive, BIN, corresponding GPL source ZIP, Wiki ZIP, test results and SHA256SUMS. Checksums do not authenticate the publisher.
-5. The Wiki also works directly under [docs/wiki](wiki/Home.md). For a separate Wiki, unpack its ZIP in the Wiki repository. Review [hardware qualification](wiki/Validation.md) before considering a stable release.
+1. Set `VERSION` for the firmware. Change `windows/VERSION` only when releasing new Windows tools.
+2. [Build and test](Build.md). For firmware-only changes, verify that both EXE hashes match the previous release.
+3. Record the hashes in [SHA256SUMS](SHA256SUMS) in Control, Flash, BIN order. Update [test results](Test-results.txt), [Wiki](wiki/Home.md) and [release notes](../CHANGELOG.md). Commit the changes.
+4. From a clean checkout run `WINE=wine64 sh tools/release.sh`. It rebuilds the source ZIP, runs both suites and checks the results against the committed files.
+5. Review `build/release-<version>/`. Tag the tested commit and publish the files with `RELEASE.md` as the description. Mark release candidates as **Pre-release** and leave **Latest** off.
 
-The script performs no upload, tag creation or hardware operations.
+Keep factory images, private utilities, device identifiers and USB captures out of the repository and release archives. Publish changed binaries under a new version.
